@@ -17,28 +17,51 @@ import base64
 import csv
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 from typing import Any, Dict, List, Optional
+import urllib.request
 
 
 SNAPSHOT_PATH = Path(__file__).resolve().parent / "data" / "atlas_snapshot.json"
 DEFAULT_ATLAS_REPO = "R0N1N9/pssdatlas"
 
 
+def _github_api_json(url: str) -> Any:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "pssdsim-atlas-sync/0.1",
+    }
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def _gh_fetch_text(repo: str, path: str) -> str:
-    raw = subprocess.check_output(
-        ["gh", "api", f"repos/{repo}/contents/{path}", "--jq", ".content"],
-        text=True,
-    ).strip()
-    return base64.b64decode(raw).decode("utf-8")
+    try:
+        data = _github_api_json(f"https://api.github.com/repos/{repo}/contents/{path}")
+        return base64.b64decode(data["content"]).decode("utf-8")
+    except Exception:
+        raw = subprocess.check_output(
+            ["gh", "api", f"repos/{repo}/contents/{path}", "--jq", ".content"],
+            text=True,
+        ).strip()
+        return base64.b64decode(raw).decode("utf-8")
 
 
 def _gh_head_sha(repo: str) -> str:
-    return subprocess.check_output(
-        ["gh", "api", f"repos/{repo}/commits/main", "--jq", ".sha"],
-        text=True,
-    ).strip()
+    try:
+        data = _github_api_json(f"https://api.github.com/repos/{repo}/commits/main")
+        return str(data["sha"]).strip()
+    except Exception:
+        return subprocess.check_output(
+            ["gh", "api", f"repos/{repo}/commits/main", "--jq", ".sha"],
+            text=True,
+        ).strip()
 
 
 def _parse_cellgemma_neg_control_free(md_text: str) -> List[Dict[str, Any]]:

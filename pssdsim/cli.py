@@ -12,6 +12,14 @@ from .cohorts import SUBGROUPS, TRIGGER_DRUGS, create_virtual_patient
 from .evolution import EvolutionConfig, SelfEvolvingDiscoverer
 from .mechanisms import health_index, simulate_trajectory
 from .report import evolution_to_dict, render_html_dashboard, render_markdown_report
+from .state import (
+    deserialize_patient,
+    deserialize_protocol,
+    detect_novel_findings,
+    load_evolution_state,
+    render_novelty_markdown,
+    save_evolution_state,
+)
 
 
 def _cmd_sync_atlas(args: argparse.Namespace) -> int:
@@ -26,15 +34,33 @@ def _cmd_sync_atlas(args: argparse.Namespace) -> int:
 
 
 def _cmd_evolve(args: argparse.Namespace) -> int:
+    prev_state = None
+    seed_pop = None
+    extra_adv = None
+    effective_seed = args.seed
+
+    if args.state_file:
+        state_path = Path(args.state_file)
+        prev_state = load_evolution_state(state_path)
+        if prev_state is not None:
+            seed_pop = [deserialize_protocol(p) for p in prev_state.get("population", [])]
+            extra_adv = [deserialize_patient(vp) for vp in prev_state.get("adversarial_patients", [])]
+            # Advance RNG seed deterministically per run so every autonomous cycle explores fresh mutations
+            effective_seed = args.seed + int(prev_state.get("run_count", 0)) * 97 + 13
+
     cfg = EvolutionConfig(
         generations=args.generations,
         population_size=args.population,
         n_per_subgroup=args.per_subgroup,
-        seed=args.seed,
+        seed=effective_seed,
     )
     subgroups = args.subgroups.split(",") if args.subgroups else None
     discoverer = SelfEvolvingDiscoverer(cfg)
-    result = discoverer.run(subgroups=subgroups)
+    result = discoverer.run(
+        subgroups=subgroups,
+        seed_population=seed_pop,
+        extra_adversarial=extra_adv,
+    )
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -46,6 +72,21 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
     md_path.write_text(render_markdown_report(result), encoding="utf-8")
     json_path.write_text(json.dumps(evolution_to_dict(result), indent=2), encoding="utf-8")
     html_path.write_text(render_html_dashboard(result), encoding="utf-8")
+
+    if args.state_file:
+        state_path = Path(args.state_file)
+        novelty = detect_novel_findings(prev_state, result)
+        new_state = save_evolution_state(state_path, prev_state, result, result.final_population)
+        nov_json = out_dir / "novel_findings.json"
+        nov_md = out_dir / "novel_findings.md"
+        nov_json.write_text(json.dumps(novelty, indent=2), encoding="utf-8")
+        if novelty["has_novel_findings"]:
+            nov_md.write_text(render_novelty_markdown(novelty, result, new_state), encoding="utf-8")
+        print(
+            f"  Persistent state       : run #{new_state['run_count']}, "
+            f"cumulative gen {new_state['total_generations']}, "
+            f"novel_findings={len(novelty['findings'])}"
+        )
 
     best = result.best_evaluation
     print(f"pssdsim evolutionary discovery complete ({cfg.generations} generations)")
@@ -87,7 +128,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_sync = sub.add_parser("sync-atlas", help="Refresh empirical data snapshot from R0N1N9/pssdatlas via gh CLI.")
+    p_sync = sub.add_parser("sync-atlas", help="Refresh empirical data snapshot from R0N1N9/pssdatlas via GitHub API.")
     p_sync.add_argument("--repo", type=str, default=DEFAULT_ATLAS_REPO, help="GitHub owner/repo (default: R0N1N9/pssdatlas)")
     p_sync.set_defaults(func=_cmd_sync_atlas)
 
@@ -96,7 +137,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_evo.add_argument("--population", type=int, default=26, help="Population size per generation (default: 26)")
     p_evo.add_argument("--per-subgroup", type=int, default=3, help="Benchmark virtual patients per subgroup (default: 3)")
     p_evo.add_argument("--subgroups", type=str, default=None, help=f"Comma-separated subgroups (available: {','.join(SUBGROUPS)})")
-    p_evo.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
+    p_evo.add_argument("--seed", type=int, default=42, help="Base random seed (default: 42)")
+    p_evo.add_argument("--state-file", type=str, default=None, help="Optional JSON path to persist/resume continuous evolution & detect novel findings")
     p_evo.add_argument("--out", type=str, default="outputs", help="Output directory for report.md, results.json, dashboard.html")
     p_evo.set_defaults(func=_cmd_evolve)
 

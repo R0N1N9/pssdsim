@@ -94,18 +94,44 @@ class TestEvolutionAndReporting(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             rc1 = cli_main(["simulate", "--drug", "finasteride", "--subgroup", "neurosteroid_gut"])
             self.assertEqual(rc1, 0)
+            state_file = str(Path(tmp) / "evolution_state.json")
+            # Run 1: initializes persistent state
             rc2 = cli_main([
                 "evolve",
                 "--generations", "4",
                 "--population", "10",
                 "--per-subgroup", "1",
+                "--state-file", state_file,
                 "--out", tmp,
             ])
             self.assertEqual(rc2, 0)
             self.assertTrue((Path(tmp) / "report.md").exists())
             self.assertTrue((Path(tmp) / "dashboard.html").exists())
-            parsed = json.loads((Path(tmp) / "results.json").read_text(encoding="utf-8"))
-            self.assertIn("best_protocol", parsed)
+            self.assertTrue(Path(state_file).exists())
+            st1 = json.loads(Path(state_file).read_text(encoding="utf-8"))
+            self.assertEqual(st1["run_count"], 1)
+            self.assertEqual(st1["total_generations"], 4)
+
+            # Simulate a prior atlas SHA change to verify novelty detection triggers cleanly
+            st1["atlas_commit_sha"] = "0000000000"
+            Path(state_file).write_text(json.dumps(st1), encoding="utf-8")
+
+            # Run 2: resumes from state_file and detects novel finding
+            rc3 = cli_main([
+                "evolve",
+                "--generations", "3",
+                "--population", "10",
+                "--per-subgroup", "1",
+                "--state-file", state_file,
+                "--out", tmp,
+            ])
+            self.assertEqual(rc3, 0)
+            st2 = json.loads(Path(state_file).read_text(encoding="utf-8"))
+            self.assertEqual(st2["run_count"], 2)
+            self.assertEqual(st2["total_generations"], 7)
+            nov = json.loads((Path(tmp) / "novel_findings.json").read_text(encoding="utf-8"))
+            self.assertTrue(nov["has_novel_findings"])
+            self.assertTrue((Path(tmp) / "novel_findings.md").exists())
 
 
 if __name__ == "__main__":

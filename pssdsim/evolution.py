@@ -110,6 +110,7 @@ class EvolutionResult:
     best_evaluation: ProtocolEvaluation
     pareto_front: List[ProtocolEvaluation]
     monotherapy_benchmarks: List[ProtocolEvaluation]
+    final_population: List[Protocol] = field(default_factory=list)
 
 
 def evaluate_protocol_on_cohort(
@@ -326,7 +327,12 @@ class SelfEvolvingDiscoverer:
         self.config = config or EvolutionConfig()
         self.rng = random.Random(self.config.seed)
 
-    def run(self, subgroups: Optional[List[str]] = None) -> EvolutionResult:
+    def run(
+        self,
+        subgroups: Optional[List[str]] = None,
+        seed_population: Optional[List[Protocol]] = None,
+        extra_adversarial: Optional[List[VirtualPatient]] = None,
+    ) -> EvolutionResult:
         cfg = self.config
         benchmark_cohort = build_cohort(
             n_per_subgroup=cfg.n_per_subgroup,
@@ -334,15 +340,21 @@ class SelfEvolvingDiscoverer:
             subgroups=subgroups,
         )
         active_cohort = list(benchmark_cohort)
+        if extra_adversarial:
+            active_cohort.extend(extra_adversarial)
 
-        # Initialize population: seed with a few heuristic pairs + random protocols
-        population: List[Protocol] = [
-            _random_protocol(self.rng, cfg, i) for i in range(cfg.population_size)
-        ]
+        # Initialize population from persisted elites + fresh explorers (maintains diversity across runs)
+        population: List[Protocol] = []
+        if seed_population:
+            keep_n = min(len(seed_population), max(cfg.elite_count, int(cfg.population_size * 0.75)))
+            population.extend(seed_population[:keep_n])
+        while len(population) < cfg.population_size:
+            population.append(_random_protocol(self.rng, cfg, len(population)))
 
         history: List[GenerationRecord] = []
         archive: List[ProtocolEvaluation] = []
-        adversarial_count = 0
+        adversarial_count = len(extra_adversarial) if extra_adversarial else 0
+        adversarial_added_total = 0
 
         for gen in range(1, cfg.generations + 1):
             evals = [
@@ -362,7 +374,7 @@ class SelfEvolvingDiscoverer:
                 cfg.coevolution_interval > 0
                 and gen % cfg.coevolution_interval == 0
                 and gen < cfg.generations
-                and adversarial_count < cfg.max_adversarial_patients
+                and adversarial_added_total < cfg.max_adversarial_patients
             ):
                 worst_outcome = min(best.outcomes, key=lambda o: o.durable_health)
                 parent_vp = next(
@@ -370,9 +382,10 @@ class SelfEvolvingDiscoverer:
                     active_cohort[0],
                 )
                 adversarial_count += 1
+                adversarial_added_total += 1
                 harder_vp = spawn_harder_variant(
                     parent=parent_vp,
-                    new_id=f"ADV-{adversarial_count:02d}",
+                    new_id=f"ADV-{adversarial_count:03d}",
                     rng=self.rng,
                     severity_bump=0.07,
                 )
@@ -395,7 +408,6 @@ class SelfEvolvingDiscoverer:
             # Breed next generation
             next_pop: List[Protocol] = [e.protocol for e in evals[: cfg.elite_count]]
             while len(next_pop) < cfg.population_size:
-                # Tournament selection (k=3)
                 p1 = max(self.rng.sample(evals, min(3, len(evals))), key=lambda e: e.fitness).protocol
                 p2 = max(self.rng.sample(evals, min(3, len(evals))), key=lambda e: e.fitness).protocol
                 child_name = f"Gen{gen:02d}-P{len(next_pop):02d}"
@@ -409,7 +421,6 @@ class SelfEvolvingDiscoverer:
             population = next_pop
 
         # Final high-precision (dt=1.0) evaluation on the unbiased benchmark cohort
-        # Re-evaluate top archived candidates + final elites
         top_candidates: List[Protocol] = []
         seen_names = set()
         for ev in sorted(archive, key=lambda e: e.fitness, reverse=True):
@@ -445,4 +456,5 @@ class SelfEvolvingDiscoverer:
             best_evaluation=best_final,
             pareto_front=pareto,
             monotherapy_benchmarks=mono_evals,
+            final_population=population,
         )
