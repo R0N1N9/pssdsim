@@ -1,0 +1,2629 @@
+{
+  "source_repo": "R0N1N9/pssdatlas",
+  "source_commit_sha": "9bab8b206fa090d65234abe412285a8557ecc1b6",
+  "faers_date": "2026-12-10",
+  "faers_n_clean_reports": 17424886,
+  "chembl_binding": {
+    "amisulpride": {
+      "DRD2": 8.21,
+      "DRD3": 8.43,
+      "HTR2A": 6.2,
+      "HTR2B": 7.2,
+      "HTR7": 7.77
+    },
+    "amitriptyline": {
+      "ADRA1D": 7.28,
+      "ADRA2A": 6.88,
+      "ADRA2B": 8.43,
+      "ADRA2C": 8.07,
+      "CHRM1": 8.56,
+      "CHRM2": 7.54,
+      "CHRM3": 8.27,
+      "CHRM4": 9.13,
+      "CHRM5": 8.24,
+      "DRD1": 6.9,
+      "DRD2": 6.59,
+      "DRD3": 6.95,
+      "DRD5": 6.77,
+      "HRH1": 9.11,
+      "HRH2": 6.14,
+      "HTR2A": 8.36,
+      "HTR2B": 7.35,
+      "HTR2C": 8.5,
+      "HTR6": 7.19,
+      "KCNH2": 4.84,
+      "SIGMAR1": 6.36,
+      "SLC6A2": 7.07,
+      "SLC6A3": 5.21,
+      "SLC6A4": 8.15
+    },
+    "aripiprazole": {
+      "ADRA1A": 7.58,
+      "ADRA1B": 7.0,
+      "ADRA2A": 7.0,
+      "ADRA2B": 6.0,
+      "ADRA2C": 7.21,
+      "DRD1": 6.28,
+      "DRD2": 8.8,
+      "DRD3": 8.4,
+      "DRD4": 7.0,
+      "DRD5": 5.8,
+      "HRH1": 7.43,
+      "HRH3": 5.63,
+      "HTR1A": 8.2,
+      "HTR1B": 6.0,
+      "HTR1D": 7.0,
+      "HTR2A": 8.05,
+      "HTR2B": 8.9,
+      "HTR2C": 7.02,
+      "HTR3A": 6.0,
+      "HTR5A": 6.0,
+      "HTR6": 6.6,
+      "HTR7": 7.85,
+      "KCNH2": 5.99,
+      "SLC6A4": 6.62
+    },
+    "bupropion": {
+      "SLC6A2": 5.3,
+      "SLC6A3": 6.22,
+      "SLC6A4": 4.88
+    },
+    "citalopram": {
+      "ADRA1D": 5.79,
+      "HRH1": 6.43,
+      "HTR2B": 5.93,
+      "HTR2C": 6.81,
+      "KCNH2": 4.86,
+      "SIGMAR1": 6.78,
+      "SLC6A2": 5.44,
+      "SLC6A3": 4.78,
+      "SLC6A4": 8.36
+    },
+    "clomipramine": {
+      "ADRA1D": 7.06,
+      "ADRA2A": 6.28,
+      "ADRA2B": 7.34,
+      "ADRA2C": 6.69,
+      "CHRM1": 7.66,
+      "CHRM2": 7.07,
+      "CHRM3": 7.44,
+      "CHRM4": 7.89,
+      "CHRM5": 7.42,
+      "DRD1": 6.25,
+      "DRD2": 6.86,
+      "DRD3": 7.33,
+      "HRH1": 8.01,
+      "HRH2": 5.7,
+      "HTR2A": 7.72,
+      "HTR2B": 6.82,
+      "HTR2C": 7.75,
+      "HTR6": 6.95,
+      "SIGMAR1": 6.24,
+      "SLC6A2": 7.16,
+      "SLC6A3": 5.66,
+      "SLC6A4": 9.94
+    },
+    "clozapine": {
+      "ADRA1A": 7.72,
+      "ADRA1B": 8.0,
+      "ADRA1D": 7.77,
+      "ADRA2A": 7.1,
+      "ADRA2B": 7.48,
+      "ADRA2C": 8.54,
+      "AOX1": 5.29,
+      "CHRM1": 8.68,
+      "CHRM2": 6.88,
+      "CHRM3": 7.38,
+      "CHRM4": 7.9,
+      "CHRM5": 7.51,
+      "DRD1": 7.05,
+      "DRD2": 6.98,
+      "DRD3": 6.5,
+      "DRD4": 7.75,
+      "DRD5": 6.37,
+      "HRH1": 8.74,
+      "HRH2": 5.45,
+      "HRH3": 6.2,
+      "HRH4": 6.7,
+      "HTR1A": 6.84,
+      "HTR1B": 6.0,
+      "HTR1E": 6.0,
+      "HTR2A": 8.04,
+      "HTR2B": 8.14,
+      "HTR2C": 7.94,
+      "HTR3A": 6.73,
+      "HTR5A": 6.0,
+      "HTR6": 8.21,
+      "HTR7": 7.7,
+      "KCNH2": 5.06,
+      "SIGMAR1": 5.07,
+      "SLC6A2": 5.84,
+      "SLC6A4": 5.97
+    },
+    "desvenlafaxine": {
+      "SLC6A2": 6.17,
+      "SLC6A3": 5.43,
+      "SLC6A4": 8.11
+    },
+    "duloxetine": {
+      "SLC6A2": 8.1,
+      "SLC6A3": 6.43,
+      "SLC6A4": 8.85
+    },
+    "dutasteride": {},
+    "escitalopram": {
+      "HTR6": 9.0,
+      "SLC6A4": 8.71
+    },
+    "finasteride": {
+      "HSD3B1": 4.96,
+      "SRD5A1": 6.82,
+      "SRD5A2": 8.7
+    },
+    "fluoxetine": {
+      "ADRA2A": 8.2,
+      "ADRA2B": 6.16,
+      "CHRM1": 6.11,
+      "CHRM3": 6.12,
+      "CHRM5": 6.01,
+      "HRH3": 5.14,
+      "HTR2A": 7.26,
+      "HTR2C": 7.21,
+      "HTR6": 6.11,
+      "KCNH2": 5.0,
+      "SIGMAR1": 6.68,
+      "SLC6A2": 5.83,
+      "SLC6A3": 5.22,
+      "SLC6A4": 8.66
+    },
+    "fluvoxamine": {
+      "CYP2C9": 5.07,
+      "CYP2D6": 4.93,
+      "SIGMAR1": 7.44,
+      "SLC6A3": 8.84,
+      "SLC6A4": 7.42
+    },
+    "haloperidol": {
+      "ABCB1": 6.7,
+      "ADRA1A": 7.94,
+      "ADRA1D": 7.39,
+      "ADRA2A": 5.73,
+      "ADRA2B": 6.27,
+      "ADRA2C": 6.42,
+      "CHRM1": 5.8,
+      "CHRM5": 5.55,
+      "DRD1": 7.03,
+      "DRD2": 8.81,
+      "DRD3": 8.2,
+      "DRD4": 8.3,
+      "DRD5": 7.24,
+      "EBP": 6.72,
+      "GRIN2B": 7.89,
+      "HRH1": 6.36,
+      "HRH2": 5.94,
+      "HTR1A": 5.5,
+      "HTR2A": 6.92,
+      "HTR2B": 5.88,
+      "HTR2C": 5.33,
+      "HTR6": 5.59,
+      "HTR7": 6.39,
+      "KCNH2": 6.61,
+      "OPRM1": 5.8,
+      "SIGMAR1": 8.6,
+      "SLC6A2": 5.5,
+      "SLC6A4": 5.75,
+      "TMEM97": 7.66
+    },
+    "isotretinoin": {
+      "ADORA3": 5.63,
+      "ADRA2B": 5.52,
+      "HTR2B": 6.27
+    },
+    "lurasidone": {
+      "DRD2": 8.77,
+      "HTR1A": 8.17,
+      "HTR2A": 8.7,
+      "HTR7": 9.3
+    },
+    "mirtazapine": {
+      "ADRA2A": 7.7,
+      "ADRA2C": 7.75,
+      "DRD3": 5.24,
+      "HRH1": 8.8,
+      "HTR1A": 7.75,
+      "HTR2A": 7.62,
+      "HTR2C": 7.41,
+      "HTR3A": 5.54,
+      "HTR7": 6.58
+    },
+    "olanzapine": {
+      "ADRA1A": 7.22,
+      "ADRA1B": 6.0,
+      "ADRA1D": 7.35,
+      "ADRA2A": 6.69,
+      "ADRA2B": 6.86,
+      "ADRA2C": 7.09,
+      "CHRM1": 8.16,
+      "CHRM2": 7.0,
+      "CHRM3": 7.04,
+      "CHRM4": 7.66,
+      "CHRM5": 7.77,
+      "DRD1": 7.28,
+      "DRD2": 7.7,
+      "DRD3": 7.36,
+      "DRD4": 7.55,
+      "DRD5": 7.03,
+      "HRH1": 8.51,
+      "HTR1A": 5.57,
+      "HTR1B": 6.0,
+      "HTR2A": 8.4,
+      "HTR2B": 7.92,
+      "HTR2C": 8.07,
+      "HTR3A": 6.0,
+      "HTR6": 8.15,
+      "HTR7": 6.69,
+      "KCNH2": 4.44,
+      "SLC6A4": 6.26
+    },
+    "paliperidone": {
+      "ADRA1A": 7.96,
+      "ADRA2A": 7.96,
+      "ADRA2B": 8.4,
+      "ADRA2C": 8.57,
+      "DRD1": 6.26,
+      "DRD2": 8.8,
+      "DRD3": 8.12,
+      "DRD4": 7.42,
+      "DRD5": 7.54,
+      "HRH1": 7.47,
+      "HTR1B": 6.96,
+      "HTR1D": 8.14,
+      "HTR2A": 9.08,
+      "HTR2C": 7.72,
+      "HTR7": 8.17
+    },
+    "paroxetine": {
+      "CHRM1": 7.46,
+      "CHRM2": 6.72,
+      "CHRM3": 7.42,
+      "CHRM4": 7.47,
+      "CHRM5": 7.05,
+      "CYP2D6": 5.31,
+      "HTR6": 9.22,
+      "KCNH2": 5.07,
+      "SIGMAR1": 5.65,
+      "SLC6A2": 7.05,
+      "SLC6A3": 6.4,
+      "SLC6A4": 9.96
+    },
+    "quetiapine": {
+      "ADRA1A": 7.35,
+      "ADRA1B": 7.0,
+      "ADRA1D": 7.32,
+      "ADRA2A": 6.03,
+      "ADRA2B": 6.67,
+      "ADRA2C": 7.11,
+      "CHRM1": 6.4,
+      "CHRM2": 5.92,
+      "CHRM4": 6.66,
+      "CHRM5": 5.67,
+      "DRD1": 6.0,
+      "DRD2": 6.51,
+      "DRD3": 6.44,
+      "DRD4": 5.8,
+      "HRH1": 8.0,
+      "HTR1A": 6.64,
+      "HTR2A": 6.92,
+      "HTR2B": 6.87,
+      "HTR2C": 5.76,
+      "HTR6": 5.85,
+      "HTR7": 6.6,
+      "SIGMAR1": 6.02
+    },
+    "risperidone": {
+      "ADRA1A": 8.52,
+      "ADRA1B": 8.0,
+      "ADRA1D": 8.31,
+      "ADRA2A": 7.78,
+      "ADRA2B": 6.96,
+      "ADRA2C": 8.49,
+      "CHRM1": 5.55,
+      "DRD1": 6.43,
+      "DRD2": 8.41,
+      "DRD3": 7.87,
+      "DRD4": 8.0,
+      "DRD5": 6.0,
+      "HRH1": 7.6,
+      "HRH2": 5.84,
+      "HRH3": 5.96,
+      "HTR1A": 6.6,
+      "HTR1B": 8.0,
+      "HTR1D": 6.0,
+      "HTR2A": 9.3,
+      "HTR2B": 7.7,
+      "HTR2C": 7.68,
+      "HTR5A": 6.0,
+      "HTR6": 5.9,
+      "HTR7": 8.68,
+      "KCNH2": 5.75,
+      "SIGMAR1": 5.37,
+      "SLC6A4": 5.92
+    },
+    "sertraline": {
+      "ADRA2A": 6.96,
+      "ADRA2B": 7.08,
+      "ADRA2C": 6.19,
+      "CHRM1": 6.51,
+      "CHRM2": 6.01,
+      "CHRM4": 6.43,
+      "CHRM5": 6.44,
+      "HTR2A": 6.11,
+      "HTR2B": 5.67,
+      "HTR2C": 6.25,
+      "KCNH2": 5.17,
+      "MC5R": 5.37,
+      "SIGMAR1": 7.38,
+      "SLC6A2": 6.01,
+      "SLC6A3": 7.59,
+      "SLC6A4": 10.12
+    },
+    "trazodone": {
+      "ADRA1D": 6.89,
+      "ADRA2A": 6.47,
+      "ADRA2B": 6.75,
+      "ADRA2C": 6.55,
+      "DRD3": 5.9,
+      "HRH1": 7.38,
+      "HTR1A": 6.93,
+      "HTR2A": 8.25,
+      "HTR2B": 7.15,
+      "HTR2C": 7.33,
+      "SIGMAR1": 6.03,
+      "SLC6A4": 6.99
+    },
+    "venlafaxine": {
+      "SLC6A2": 6.11,
+      "SLC6A3": 5.36,
+      "SLC6A4": 7.69
+    },
+    "vortioxetine": {
+      "HTR1A": 8.02,
+      "HTR3A": 8.43,
+      "HTR7": 7.58,
+      "SLC6A4": 8.8
+    },
+    "ziprasidone": {
+      "ADRA1A": 8.22,
+      "CHRM1": 5.29,
+      "DRD1": 6.89,
+      "DRD2": 8.53,
+      "DRD3": 8.14,
+      "DRD4": 7.41,
+      "HRH1": 7.33,
+      "HTR1A": 8.6,
+      "HTR2A": 9.52,
+      "HTR2B": 8.8,
+      "HTR2C": 8.89,
+      "HTR6": 7.21,
+      "HTR7": 8.3,
+      "SLC6A4": 7.1
+    }
+  },
+  "open_targets": {
+    "SCN9A": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 79,
+      "n_marketed": 40,
+      "sample_marketed_drugs": [
+        "Articaine",
+        "Benoxinate",
+        "Carbamazepine",
+        "Cenobamate",
+        "Chloroprocaine",
+        "Cocaine"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.83356,
+        "hypothalamus": 7.26244,
+        "skin": 0.427778,
+        "spinal_cord": 0.825273
+      }
+    },
+    "SCN10A": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 76,
+      "n_marketed": 41,
+      "sample_marketed_drugs": [
+        "Articaine",
+        "Benoxinate",
+        "Carbamazepine",
+        "Cenobamate",
+        "Chloroprocaine",
+        "Cocaine"
+      ],
+      "expression_tpm": {
+        "accumbens": 0,
+        "hypothalamus": 0.002589,
+        "skin": 0,
+        "spinal_cord": 0.004464
+      }
+    },
+    "SCN11A": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 73,
+      "n_marketed": 40,
+      "sample_marketed_drugs": [
+        "Articaine",
+        "Benoxinate",
+        "Carbamazepine",
+        "Cenobamate",
+        "Chloroprocaine",
+        "Cocaine"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.408999,
+        "hypothalamus": 0.315765,
+        "skin": 0.192491,
+        "spinal_cord": 0.380966
+      }
+    },
+    "PIEZO2": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 0,
+      "n_marketed": 0,
+      "sample_marketed_drugs": [],
+      "expression_tpm": {
+        "accumbens": 0.49972,
+        "hypothalamus": 1.0319,
+        "skin": 0.420421,
+        "spinal_cord": 7.18407
+      }
+    },
+    "TRPV1": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 19,
+      "n_marketed": 3,
+      "sample_marketed_drugs": [
+        "Acetaminophen",
+        "Capsaicin",
+        "Zucapsaicin"
+      ],
+      "expression_tpm": {
+        "accumbens": 4.97782,
+        "hypothalamus": 6.5324,
+        "skin": 8.0249,
+        "spinal_cord": 7.89892
+      }
+    },
+    "TRPM8": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 3,
+      "n_marketed": 1,
+      "sample_marketed_drugs": [
+        "Menthol"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.037459,
+        "hypothalamus": 0.105666,
+        "skin": 0.014149,
+        "spinal_cord": 0.029126
+      }
+    },
+    "TRPA1": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 4,
+      "n_marketed": 1,
+      "sample_marketed_drugs": [
+        "Menthol"
+      ],
+      "expression_tpm": {
+        "accumbens": 0,
+        "hypothalamus": 0.018212,
+        "skin": 0.015055,
+        "spinal_cord": 0
+      }
+    },
+    "ASIC3": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 0,
+      "n_marketed": 0,
+      "sample_marketed_drugs": [],
+      "expression_tpm": {
+        "accumbens": 17.8347,
+        "hypothalamus": 15.4503,
+        "skin": 4.42709,
+        "spinal_cord": 21.4377
+      }
+    },
+    "SLC6A4": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 67,
+      "n_marketed": 25,
+      "sample_marketed_drugs": [
+        "Amitriptyline",
+        "Amoxapine",
+        "Citalopram",
+        "Clomipramine",
+        "Dasotraline",
+        "Desvenlafaxine"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.109425,
+        "hypothalamus": 0.107531,
+        "skin": 0.525475,
+        "spinal_cord": 0.121936
+      }
+    },
+    "HTR1A": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 35,
+      "n_marketed": 10,
+      "sample_marketed_drugs": [
+        "Alverine",
+        "Amisulpride",
+        "Aripiprazole",
+        "Brexpiprazole",
+        "Buspirone",
+        "Ergoloid"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.238621,
+        "hypothalamus": 1.19098,
+        "skin": 0,
+        "spinal_cord": 0.086974
+      }
+    },
+    "HTR1B": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 24,
+      "n_marketed": 9,
+      "sample_marketed_drugs": [
+        "Almotriptan",
+        "Amisulpride",
+        "Eletriptan",
+        "Ergoloid",
+        "Frovatriptan",
+        "Naratriptan"
+      ],
+      "expression_tpm": {
+        "accumbens": 2.87865,
+        "hypothalamus": 0.678556,
+        "skin": 0.098437,
+        "spinal_cord": 0.207486
+      }
+    },
+    "HTR2A": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 74,
+      "n_marketed": 31,
+      "sample_marketed_drugs": [
+        "Amisulpride",
+        "Aripiprazole",
+        "Asenapine",
+        "Blonanserin",
+        "Brexpiprazole",
+        "Chlorpromazine"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.71037,
+        "hypothalamus": 2.77396,
+        "skin": 0.122916,
+        "spinal_cord": 0.518781
+      }
+    },
+    "HTR2C": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 44,
+      "n_marketed": 15,
+      "sample_marketed_drugs": [
+        "Amisulpride",
+        "Chlorprothixene",
+        "Clothiapine",
+        "Cyclobenzaprine",
+        "Loxapine",
+        "Methixene"
+      ],
+      "expression_tpm": {
+        "accumbens": 34.0051,
+        "hypothalamus": 13.654,
+        "skin": 0,
+        "spinal_cord": 0.531684
+      }
+    },
+    "HTR3A": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 29,
+      "n_marketed": 13,
+      "sample_marketed_drugs": [
+        "Alosetron",
+        "Amisulpride",
+        "Cilansetron",
+        "Clothiapine",
+        "Dolasetron",
+        "Granisetron"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.45687,
+        "hypothalamus": 0.026226,
+        "skin": 0.1235,
+        "spinal_cord": 0
+      }
+    },
+    "HTR7": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 7,
+      "n_marketed": 1,
+      "sample_marketed_drugs": [
+        "Amisulpride"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.224174,
+        "hypothalamus": 1.70175,
+        "skin": 0.37792,
+        "spinal_cord": 0.293699
+      }
+    },
+    "DRD2": {
+      "hypothesis": "dopamine",
+      "clinical_candidates": 111,
+      "n_marketed": 54,
+      "sample_marketed_drugs": [
+        "Acetophenazine",
+        "Alizapride",
+        "Amisulpride",
+        "Amoxapine",
+        "Apomorphine",
+        "Aripiprazole"
+      ],
+      "expression_tpm": {
+        "accumbens": 54.2141,
+        "hypothalamus": 6.927,
+        "skin": 0.625681,
+        "spinal_cord": 0.662092
+      }
+    },
+    "DRD3": {
+      "hypothesis": "dopamine",
+      "clinical_candidates": 45,
+      "n_marketed": 19,
+      "sample_marketed_drugs": [
+        "Amisulpride",
+        "Amoxapine",
+        "Apomorphine",
+        "Blonanserin",
+        "Bromocriptine",
+        "Cariprazine"
+      ],
+      "expression_tpm": {
+        "accumbens": 5.59407,
+        "hypothalamus": 0.124835,
+        "skin": 0,
+        "spinal_cord": 0.011226
+      }
+    },
+    "SRD5A1": {
+      "hypothesis": "neurosteroid",
+      "clinical_candidates": 2,
+      "n_marketed": 2,
+      "sample_marketed_drugs": [
+        "Abiraterone",
+        "Dutasteride"
+      ],
+      "expression_tpm": {
+        "accumbens": 5.84084,
+        "hypothalamus": 6.57639,
+        "skin": 22.628,
+        "spinal_cord": 5.38704
+      }
+    },
+    "SRD5A2": {
+      "hypothesis": "neurosteroid",
+      "clinical_candidates": 3,
+      "n_marketed": 3,
+      "sample_marketed_drugs": [
+        "Abiraterone",
+        "Dutasteride",
+        "Finasteride"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.019783,
+        "hypothalamus": 0.042941,
+        "skin": 0.052266,
+        "spinal_cord": 0.020846
+      }
+    },
+    "AKR1C2": {
+      "hypothesis": "neurosteroid",
+      "clinical_candidates": 0,
+      "n_marketed": 0,
+      "sample_marketed_drugs": [],
+      "expression_tpm": {
+        "accumbens": 0.790387,
+        "hypothalamus": 4.0203,
+        "skin": 8.92488,
+        "spinal_cord": 1.76827
+      }
+    },
+    "TSPO": {
+      "hypothesis": "neurosteroid",
+      "clinical_candidates": 3,
+      "n_marketed": 0,
+      "sample_marketed_drugs": [],
+      "expression_tpm": {
+        "accumbens": 21.5019,
+        "hypothalamus": 30.7369,
+        "skin": 397.276,
+        "spinal_cord": 65.1464
+      }
+    },
+    "GABRD": {
+      "hypothesis": "neurosteroid",
+      "clinical_candidates": 72,
+      "n_marketed": 49,
+      "sample_marketed_drugs": [
+        "Acamprosate",
+        "Alprazolam",
+        "Brexanolone",
+        "Butabarbital",
+        "Butalbital",
+        "Cenobamate"
+      ],
+      "expression_tpm": {
+        "accumbens": 56.8729,
+        "hypothalamus": 3.25839,
+        "skin": 0.689774,
+        "spinal_cord": 1.9787
+      }
+    },
+    "GABRA4": {
+      "hypothesis": "neurosteroid",
+      "clinical_candidates": 73,
+      "n_marketed": 49,
+      "sample_marketed_drugs": [
+        "Acamprosate",
+        "Alprazolam",
+        "Brexanolone",
+        "Butabarbital",
+        "Butalbital",
+        "Cenobamate"
+      ],
+      "expression_tpm": {
+        "accumbens": 11.5761,
+        "hypothalamus": 1.90752,
+        "skin": 0.147638,
+        "spinal_cord": 0.132837
+      }
+    },
+    "AR": {
+      "hypothesis": "hormonal",
+      "clinical_candidates": 40,
+      "n_marketed": 16,
+      "sample_marketed_drugs": [
+        "Abiraterone",
+        "Apalutamide",
+        "Bicalutamide",
+        "Clascoterone",
+        "Danazol",
+        "Darolutamide"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.475394,
+        "hypothalamus": 1.07693,
+        "skin": 5.11818,
+        "spinal_cord": 0.691487
+      }
+    },
+    "ESR1": {
+      "hypothesis": "hormonal",
+      "clinical_candidates": 51,
+      "n_marketed": 21,
+      "sample_marketed_drugs": [
+        "Arzoxifene",
+        "Bazedoxifene",
+        "Clomiphene",
+        "Diethylstilbestrol",
+        "Elacestrant",
+        "Estetrol"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.197663,
+        "hypothalamus": 0.444957,
+        "skin": 0.850678,
+        "spinal_cord": 0.20414
+      }
+    },
+    "PRLR": {
+      "hypothesis": "hormonal",
+      "clinical_candidates": 0,
+      "n_marketed": 0,
+      "sample_marketed_drugs": [],
+      "expression_tpm": {
+        "accumbens": 1.56516,
+        "hypothalamus": 1.08625,
+        "skin": 3.33767,
+        "spinal_cord": 0.124059
+      }
+    },
+    "NOS1": {
+      "hypothesis": "vascular",
+      "clinical_candidates": 2,
+      "n_marketed": 0,
+      "sample_marketed_drugs": [],
+      "expression_tpm": {
+        "accumbens": 3.59273,
+        "hypothalamus": 3.26166,
+        "skin": 2.305,
+        "spinal_cord": 1.40153
+      }
+    },
+    "PDE5A": {
+      "hypothesis": "vascular",
+      "clinical_candidates": 13,
+      "n_marketed": 8,
+      "sample_marketed_drugs": [
+        "Avanafil",
+        "Dipyridamole",
+        "Ibudilast",
+        "Pentoxifylline",
+        "Sildenafil",
+        "Tadalafil"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.17415,
+        "hypothalamus": 1.75159,
+        "skin": 3.74102,
+        "spinal_cord": 1.04569
+      }
+    },
+    "OXTR": {
+      "hypothesis": "vascular",
+      "clinical_candidates": 8,
+      "n_marketed": 3,
+      "sample_marketed_drugs": [
+        "Atosiban",
+        "Carbetocin",
+        "Oxytocin"
+      ],
+      "expression_tpm": {
+        "accumbens": 6.17339,
+        "hypothalamus": 4.61943,
+        "skin": 0.228303,
+        "spinal_cord": 2.71886
+      }
+    },
+    "MC4R": {
+      "hypothesis": "dopamine",
+      "clinical_candidates": 5,
+      "n_marketed": 2,
+      "sample_marketed_drugs": [
+        "Bremelanotide",
+        "Setmelanotide"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.05149,
+        "hypothalamus": 3.36494,
+        "skin": 0,
+        "spinal_cord": 0.119285
+      }
+    },
+    "HRH1": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 95,
+      "n_marketed": 56,
+      "sample_marketed_drugs": [
+        "Acrivastine",
+        "Alcaftadine",
+        "Antazoline",
+        "Azatadine",
+        "Azelastine",
+        "Bepotastine"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.41298,
+        "hypothalamus": 1.77354,
+        "skin": 5.1462,
+        "spinal_cord": 0.765425
+      }
+    },
+    "ADRA2A": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 57,
+      "n_marketed": 31,
+      "sample_marketed_drugs": [
+        "Alseroxylon",
+        "Apraclonidine",
+        "Brimonidine",
+        "Celiprolol",
+        "Clonidine",
+        "Dexmedetomidine"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.532985,
+        "hypothalamus": 6.17038,
+        "skin": 10.4507,
+        "spinal_cord": 0.964415
+      }
+    },
+    "SIGMAR1": {
+      "hypothesis": "serotonin",
+      "clinical_candidates": 9,
+      "n_marketed": 3,
+      "sample_marketed_drugs": [
+        "Carbetapentane",
+        "Dextromethorphan",
+        "Pentazocine"
+      ],
+      "expression_tpm": {
+        "accumbens": 24.4941,
+        "hypothalamus": 29.4264,
+        "skin": 64.2356,
+        "spinal_cord": 27.0545
+      }
+    },
+    "OPRM1": {
+      "hypothesis": "experience",
+      "clinical_candidates": 87,
+      "n_marketed": 37,
+      "sample_marketed_drugs": [
+        "Alfentanil",
+        "Alvimopan",
+        "Anileridine",
+        "Benzhydrocodone",
+        "Buprenorphine",
+        "Butorphanol"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.37617,
+        "hypothalamus": 1.19748,
+        "skin": 0,
+        "spinal_cord": 0.113761
+      }
+    },
+    "CNR1": {
+      "hypothesis": "experience",
+      "clinical_candidates": 12,
+      "n_marketed": 3,
+      "sample_marketed_drugs": [
+        "Cannabidiol",
+        "Dronabinol",
+        "Nabilone"
+      ],
+      "expression_tpm": {
+        "accumbens": 7.72004,
+        "hypothalamus": 9.09803,
+        "skin": 2.62335,
+        "spinal_cord": 1.67681
+      }
+    },
+    "NTRK1": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 17,
+      "n_marketed": 6,
+      "sample_marketed_drugs": [
+        "Cenegermin",
+        "Entrectinib",
+        "Larotrectinib",
+        "Lestaurtinib",
+        "Regorafenib",
+        "Repotrectinib"
+      ],
+      "expression_tpm": {
+        "accumbens": 1.14261,
+        "hypothalamus": 0.494947,
+        "skin": 0.089853,
+        "spinal_cord": 0.238367
+      }
+    },
+    "TACR1": {
+      "hypothesis": "neuropathy",
+      "clinical_candidates": 19,
+      "n_marketed": 6,
+      "sample_marketed_drugs": [
+        "Aprepitant",
+        "Elinzanetant",
+        "Fosaprepitant",
+        "Fosnetupitant",
+        "Netupitant",
+        "Rolapitant"
+      ],
+      "expression_tpm": {
+        "accumbens": 2.08591,
+        "hypothalamus": 1.17299,
+        "skin": 3.28372,
+        "spinal_cord": 0.159568
+      }
+    },
+    "HCRTR2": {
+      "hypothesis": "experience",
+      "clinical_candidates": 9,
+      "n_marketed": 3,
+      "sample_marketed_drugs": [
+        "Daridorexant",
+        "Lemborexant",
+        "Suvorexant"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.236543,
+        "hypothalamus": 0.785818,
+        "skin": 0,
+        "spinal_cord": 0.038078
+      }
+    },
+    "CHRM1": {
+      "hypothesis": "experience",
+      "clinical_candidates": 53,
+      "n_marketed": 27,
+      "sample_marketed_drugs": [
+        "Anisotropine",
+        "Atropine",
+        "Benztropine",
+        "Biperiden",
+        "Cevimeline",
+        "Clidinium"
+      ],
+      "expression_tpm": {
+        "accumbens": 40.8562,
+        "hypothalamus": 1.61566,
+        "skin": 3.16258,
+        "spinal_cord": 0.299308
+      }
+    },
+    "CHRM3": {
+      "hypothesis": "vascular",
+      "clinical_candidates": 72,
+      "n_marketed": 35,
+      "sample_marketed_drugs": [
+        "Acetylcholine",
+        "Aclidinium",
+        "Anisotropine",
+        "Atropine",
+        "Bethanechol",
+        "Carbachol"
+      ],
+      "expression_tpm": {
+        "accumbens": 0.497079,
+        "hypothalamus": 0.886746,
+        "skin": 0.623603,
+        "spinal_cord": 0.055802
+      }
+    },
+    "TGFB1": {
+      "hypothesis": "vascular",
+      "clinical_candidates": 5,
+      "n_marketed": 1,
+      "sample_marketed_drugs": [
+        "Luspatercept"
+      ],
+      "expression_tpm": {
+        "accumbens": 8.62599,
+        "hypothalamus": 12.3887,
+        "skin": 41.0515,
+        "spinal_cord": 18.1904
+      }
+    }
+  },
+  "faers_clean": {
+    "mirtazapine": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 88,
+        "clean_ror": 4.75,
+        "clean_signal": true,
+        "full_ror": 4.11
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 19,
+        "clean_ror": 21.92,
+        "clean_signal": true,
+        "full_ror": 5.48
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 4,
+        "clean_ror": 140.17,
+        "clean_signal": true,
+        "full_ror": 7.97
+      },
+      "ANORGASMIA": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 19,
+        "clean_ror": 5.49,
+        "clean_signal": true,
+        "full_ror": 5.26
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 35,
+        "clean_ror": 2.31,
+        "clean_signal": true,
+        "full_ror": 2.94
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 113,
+        "clean_ror": 2.17,
+        "clean_signal": true,
+        "full_ror": 2.26
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 25,
+        "clean_ror": 7.56,
+        "clean_signal": true,
+        "full_ror": 5.61
+      },
+      "ANHEDONIA": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 151,
+        "clean_ror": 2.37,
+        "clean_signal": true,
+        "full_ror": 3.3
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 34,
+        "clean_ror": 11.89,
+        "clean_signal": true,
+        "full_ror": 21.75
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 406,
+        "clean_ror": 3.14,
+        "clean_signal": true,
+        "full_ror": 2.99
+      },
+      "INSOMNIA": {
+        "drug_class": "Other antidepressant",
+        "clean_a": 1875,
+        "clean_ror": 2.62,
+        "clean_signal": true,
+        "full_ror": 2.64
+      }
+    },
+    "olanzapine": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 701,
+        "clean_ror": 31.9,
+        "clean_signal": true,
+        "full_ror": 13.52
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 5,
+        "clean_ror": 4.02,
+        "clean_signal": true,
+        "full_ror": 0.9
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": null
+      },
+      "ANORGASMIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 23,
+        "clean_ror": 4.93,
+        "clean_signal": true,
+        "full_ror": 2.44
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 47,
+        "clean_ror": 2.3,
+        "clean_signal": true,
+        "full_ror": 1.19
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 308,
+        "clean_ror": 4.43,
+        "clean_signal": true,
+        "full_ror": 3.23
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 173,
+        "clean_ror": 46.03,
+        "clean_signal": true,
+        "full_ror": 22.5
+      },
+      "ANHEDONIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 118,
+        "clean_ror": 1.36,
+        "clean_signal": true,
+        "full_ror": 1.86
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 15,
+        "clean_ror": 3.78,
+        "clean_signal": true,
+        "full_ror": 4.54
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 617,
+        "clean_ror": 3.54,
+        "clean_signal": true,
+        "full_ror": 3.54
+      },
+      "INSOMNIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 2043,
+        "clean_ror": 2.1,
+        "clean_signal": true,
+        "full_ror": 2.12
+      }
+    },
+    "quetiapine": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 689,
+        "clean_ror": 19.39,
+        "clean_signal": true,
+        "full_ror": 7.82
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 7,
+        "clean_ror": 3.53,
+        "clean_signal": true,
+        "full_ror": 1.34
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": null
+      },
+      "ANORGASMIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 33,
+        "clean_ror": 4.44,
+        "clean_signal": true,
+        "full_ror": 2.34
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 104,
+        "clean_ror": 3.21,
+        "clean_signal": true,
+        "full_ror": 2.17
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 348,
+        "clean_ror": 3.12,
+        "clean_signal": true,
+        "full_ror": 2.46
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 174,
+        "clean_ror": 28.81,
+        "clean_signal": true,
+        "full_ror": 15.32
+      },
+      "ANHEDONIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 181,
+        "clean_ror": 1.3,
+        "clean_signal": true,
+        "full_ror": 2.23
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 42,
+        "clean_ror": 6.81,
+        "clean_signal": true,
+        "full_ror": 9.96
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 981,
+        "clean_ror": 3.54,
+        "clean_signal": true,
+        "full_ror": 3.56
+      },
+      "INSOMNIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 6997,
+        "clean_ror": 4.71,
+        "clean_signal": true,
+        "full_ror": 4.0
+      }
+    },
+    "risperidone": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 781,
+        "clean_ror": 27.23,
+        "clean_signal": true,
+        "full_ror": 12.21
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 2,
+        "clean_ror": 1.2,
+        "clean_signal": false,
+        "full_ror": 0.89
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": null
+      },
+      "ANORGASMIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 20,
+        "clean_ror": 3.22,
+        "clean_signal": true,
+        "full_ror": 1.75
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 75,
+        "clean_ror": 2.79,
+        "clean_signal": true,
+        "full_ror": 2.52
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 414,
+        "clean_ror": 4.52,
+        "clean_signal": true,
+        "full_ror": 3.57
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 159,
+        "clean_ror": 31.31,
+        "clean_signal": true,
+        "full_ror": 17.6
+      },
+      "ANHEDONIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 142,
+        "clean_ror": 1.24,
+        "clean_signal": true,
+        "full_ror": 1.79
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 21,
+        "clean_ror": 4.02,
+        "clean_signal": true,
+        "full_ror": 2.81
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 637,
+        "clean_ror": 2.75,
+        "clean_signal": true,
+        "full_ror": 2.82
+      },
+      "INSOMNIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 2054,
+        "clean_ror": 1.58,
+        "clean_signal": true,
+        "full_ror": 1.65
+      }
+    },
+    "aripiprazole": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 1030,
+        "clean_ror": 44.62,
+        "clean_signal": true,
+        "full_ror": 18.27
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 14,
+        "clean_ror": 10.29,
+        "clean_signal": true,
+        "full_ror": 3.18
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": 1.7
+      },
+      "ANORGASMIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 40,
+        "clean_ror": 7.69,
+        "clean_signal": true,
+        "full_ror": 4.52
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 133,
+        "clean_ror": 5.86,
+        "clean_signal": true,
+        "full_ror": 3.07
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 304,
+        "clean_ror": 3.85,
+        "clean_signal": true,
+        "full_ror": 2.82
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 199,
+        "clean_ror": 48.28,
+        "clean_signal": true,
+        "full_ror": 25.48
+      },
+      "ANHEDONIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 577,
+        "clean_ror": 6.05,
+        "clean_signal": true,
+        "full_ror": 5.63
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 27,
+        "clean_ror": 6.09,
+        "clean_signal": true,
+        "full_ror": 5.62
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 495,
+        "clean_ror": 2.49,
+        "clean_signal": true,
+        "full_ror": 2.77
+      },
+      "INSOMNIA": {
+        "drug_class": "Antipsychotic",
+        "clean_a": 3037,
+        "clean_ror": 2.78,
+        "clean_signal": true,
+        "full_ror": 2.55
+      }
+    },
+    "metformin": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 107,
+        "clean_ror": 0.91,
+        "clean_signal": false,
+        "full_ror": 0.52
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 6,
+        "clean_ror": 1.03,
+        "clean_signal": false,
+        "full_ror": 0.31
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": null
+      },
+      "ANORGASMIA": {
+        "drug_class": "Comparator",
+        "clean_a": 34,
+        "clean_ror": 1.57,
+        "clean_signal": true,
+        "full_ror": 0.73
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Comparator",
+        "clean_a": 79,
+        "clean_ror": 0.83,
+        "clean_signal": false,
+        "full_ror": 0.5
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 679,
+        "clean_ror": 2.13,
+        "clean_signal": true,
+        "full_ror": 1.53
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Comparator",
+        "clean_a": 7,
+        "clean_ror": 0.33,
+        "clean_signal": false,
+        "full_ror": 0.54
+      },
+      "ANHEDONIA": {
+        "drug_class": "Comparator",
+        "clean_a": 377,
+        "clean_ror": 0.94,
+        "clean_signal": false,
+        "full_ror": 1.07
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 11,
+        "clean_ror": 0.59,
+        "clean_signal": false,
+        "full_ror": 0.38
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 789,
+        "clean_ror": 0.96,
+        "clean_signal": false,
+        "full_ror": 1.04
+      },
+      "INSOMNIA": {
+        "drug_class": "Comparator",
+        "clean_a": 5231,
+        "clean_ror": 1.15,
+        "clean_signal": true,
+        "full_ror": 1.19
+      }
+    },
+    "atorvastatin": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 102,
+        "clean_ror": 1.57,
+        "clean_signal": true,
+        "full_ror": 1.05
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 2,
+        "clean_ror": 0.61,
+        "clean_signal": false,
+        "full_ror": 0.16
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": null
+      },
+      "ANORGASMIA": {
+        "drug_class": "Comparator",
+        "clean_a": 28,
+        "clean_ror": 2.32,
+        "clean_signal": true,
+        "full_ror": 1.28
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Comparator",
+        "clean_a": 50,
+        "clean_ror": 0.94,
+        "clean_signal": false,
+        "full_ror": 0.57
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 614,
+        "clean_ror": 3.47,
+        "clean_signal": true,
+        "full_ror": 2.55
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Comparator",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": 0.09
+      },
+      "ANHEDONIA": {
+        "drug_class": "Comparator",
+        "clean_a": 495,
+        "clean_ror": 2.25,
+        "clean_signal": true,
+        "full_ror": 2.29
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 3,
+        "clean_ror": 0.29,
+        "clean_signal": false,
+        "full_ror": 0.15
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 506,
+        "clean_ror": 1.11,
+        "clean_signal": true,
+        "full_ror": 1.13
+      },
+      "INSOMNIA": {
+        "drug_class": "Comparator",
+        "clean_a": 4049,
+        "clean_ror": 1.61,
+        "clean_signal": true,
+        "full_ror": 1.63
+      }
+    },
+    "omeprazole": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 91,
+        "clean_ror": 0.82,
+        "clean_signal": false,
+        "full_ror": 0.62
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 9,
+        "clean_ror": 1.67,
+        "clean_signal": false,
+        "full_ror": 0.88
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": null
+      },
+      "ANORGASMIA": {
+        "drug_class": "Comparator",
+        "clean_a": 19,
+        "clean_ror": 0.92,
+        "clean_signal": false,
+        "full_ror": 0.69
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Comparator",
+        "clean_a": 69,
+        "clean_ror": 0.77,
+        "clean_signal": false,
+        "full_ror": 0.54
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 503,
+        "clean_ror": 1.66,
+        "clean_signal": true,
+        "full_ror": 1.21
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Comparator",
+        "clean_a": 20,
+        "clean_ror": 1.01,
+        "clean_signal": false,
+        "full_ror": 0.66
+      },
+      "ANHEDONIA": {
+        "drug_class": "Comparator",
+        "clean_a": 628,
+        "clean_ror": 1.7,
+        "clean_signal": true,
+        "full_ror": 1.95
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 21,
+        "clean_ror": 1.21,
+        "clean_signal": false,
+        "full_ror": 2.13
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 1782,
+        "clean_ror": 2.4,
+        "clean_signal": true,
+        "full_ror": 2.25
+      },
+      "INSOMNIA": {
+        "drug_class": "Comparator",
+        "clean_a": 6865,
+        "clean_ror": 1.63,
+        "clean_signal": true,
+        "full_ror": 1.6
+      }
+    },
+    "amoxicillin": {
+      "SEXUAL DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 24,
+        "clean_ror": 0.9,
+        "clean_signal": false,
+        "full_ror": 0.64
+      },
+      "GENITAL HYPOAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 1,
+        "clean_ror": 0.75,
+        "clean_signal": false,
+        "full_ror": 0.19
+      },
+      "GENITAL ANAESTHESIA": {
+        "drug_class": "Comparator",
+        "clean_a": 0,
+        "clean_ror": null,
+        "clean_signal": false,
+        "full_ror": 0.7
+      },
+      "ANORGASMIA": {
+        "drug_class": "Comparator",
+        "clean_a": 2,
+        "clean_ror": 0.4,
+        "clean_signal": false,
+        "full_ror": 0.22
+      },
+      "LOSS OF LIBIDO": {
+        "drug_class": "Comparator",
+        "clean_a": 13,
+        "clean_ror": 0.6,
+        "clean_signal": false,
+        "full_ror": 0.43
+      },
+      "ERECTILE DYSFUNCTION": {
+        "drug_class": "Comparator",
+        "clean_a": 75,
+        "clean_ror": 1.0,
+        "clean_signal": false,
+        "full_ror": 1.02
+      },
+      "EMOTIONAL POVERTY": {
+        "drug_class": "Comparator",
+        "clean_a": 1,
+        "clean_ror": 0.21,
+        "clean_signal": false,
+        "full_ror": 0.22
+      },
+      "ANHEDONIA": {
+        "drug_class": "Comparator",
+        "clean_a": 505,
+        "clean_ror": 5.68,
+        "clean_signal": true,
+        "full_ror": 6.77
+      },
+      "DEPERSONALISATION/DEREALISATION DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 8,
+        "clean_ror": 1.9,
+        "clean_signal": false,
+        "full_ror": 1.57
+      },
+      "COGNITIVE DISORDER": {
+        "drug_class": "Comparator",
+        "clean_a": 180,
+        "clean_ror": 0.96,
+        "clean_signal": false,
+        "full_ror": 1.08
+      },
+      "INSOMNIA": {
+        "drug_class": "Comparator",
+        "clean_a": 1223,
+        "clean_ror": 1.17,
+        "clean_signal": true,
+        "full_ror": 1.36
+      }
+    }
+  },
+  "cellgemma_neg_control_free_hits": [
+    {
+      "context": "human_drg_sensory_neuron",
+      "direction": "+",
+      "gene": "SAPCD2",
+      "focus_non_ssri_drugs": [
+        "aripiprazole",
+        "olanzapine",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "paroxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "aripiprazole",
+        "fluoxetine",
+        "olanzapine",
+        "paroxetine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 6
+    },
+    {
+      "context": "human_drg_sensory_neuron",
+      "direction": "-",
+      "gene": "BMERB1",
+      "focus_non_ssri_drugs": [
+        "aripiprazole",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "paroxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "aripiprazole",
+        "fluoxetine",
+        "paroxetine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 5
+    },
+    {
+      "context": "human_drg_sensory_neuron",
+      "direction": "+",
+      "gene": "CGNL1",
+      "focus_non_ssri_drugs": [
+        "mirtazapine",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "paroxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "fluoxetine",
+        "mirtazapine",
+        "paroxetine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 5
+    },
+    {
+      "context": "human_drg_sensory_neuron",
+      "direction": "-",
+      "gene": "PLEKHH2",
+      "focus_non_ssri_drugs": [
+        "aripiprazole",
+        "mirtazapine",
+        "olanzapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "paroxetine"
+      ],
+      "all_drugs": [
+        "aripiprazole",
+        "fluoxetine",
+        "mirtazapine",
+        "olanzapine",
+        "paroxetine"
+      ],
+      "n_drugs": 5
+    },
+    {
+      "context": "human_drg_sensory_neuron",
+      "direction": "-",
+      "gene": "SF3B4",
+      "focus_non_ssri_drugs": [
+        "aripiprazole",
+        "olanzapine",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "aripiprazole",
+        "fluoxetine",
+        "olanzapine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 5
+    },
+    {
+      "context": "human_drg_sensory_neuron",
+      "direction": "-",
+      "gene": "WDR1",
+      "focus_non_ssri_drugs": [
+        "olanzapine",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "paroxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "fluoxetine",
+        "olanzapine",
+        "paroxetine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 5
+    },
+    {
+      "context": "human_hypothalamus_nac_neuron",
+      "direction": "-",
+      "gene": "ARID4B",
+      "focus_non_ssri_drugs": [
+        "aripiprazole",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "aripiprazole",
+        "fluoxetine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 4
+    },
+    {
+      "context": "human_hypothalamus_nac_neuron",
+      "direction": "+",
+      "gene": "DPYSL2",
+      "focus_non_ssri_drugs": [
+        "mirtazapine",
+        "olanzapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "fluoxetine",
+        "mirtazapine",
+        "olanzapine",
+        "sertraline"
+      ],
+      "n_drugs": 4
+    },
+    {
+      "context": "human_hypothalamus_nac_neuron",
+      "direction": "+",
+      "gene": "MAP1A",
+      "focus_non_ssri_drugs": [
+        "aripiprazole",
+        "olanzapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "paroxetine"
+      ],
+      "all_drugs": [
+        "aripiprazole",
+        "fluoxetine",
+        "olanzapine",
+        "paroxetine"
+      ],
+      "n_drugs": 4
+    },
+    {
+      "context": "human_hypothalamus_nac_neuron",
+      "direction": "+",
+      "gene": "SLC2A1",
+      "focus_non_ssri_drugs": [
+        "mirtazapine",
+        "quetiapine"
+      ],
+      "ssri_drugs": [
+        "fluoxetine",
+        "sertraline"
+      ],
+      "all_drugs": [
+        "fluoxetine",
+        "mirtazapine",
+        "quetiapine",
+        "sertraline"
+      ],
+      "n_drugs": 4
+    }
+  ],
+  "persistence_genes": [
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ANXA3",
+      "log2FC_T0": 0.62,
+      "log2FC_T1": 0.24,
+      "mod_p_T1": 0.01242
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "CTSS",
+      "log2FC_T0": 0.596,
+      "log2FC_T1": 0.276,
+      "mod_p_T1": 0.02195
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "TENM4",
+      "log2FC_T0": -0.631,
+      "log2FC_T1": -0.574,
+      "mod_p_T1": 0.02245
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "NR2C2",
+      "log2FC_T0": -0.565,
+      "log2FC_T1": -0.338,
+      "mod_p_T1": 0.03773
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "JADE2",
+      "log2FC_T0": -0.559,
+      "log2FC_T1": -0.257,
+      "mod_p_T1": 0.04332
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "RUNX1T1",
+      "log2FC_T0": -0.574,
+      "log2FC_T1": -0.469,
+      "mod_p_T1": 0.00223
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ARHGAP26",
+      "log2FC_T0": -0.673,
+      "log2FC_T1": -0.279,
+      "mod_p_T1": 0.0368
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "LY86",
+      "log2FC_T0": 1.045,
+      "log2FC_T1": 0.409,
+      "mod_p_T1": 0.03793
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "SHISA9",
+      "log2FC_T0": -0.533,
+      "log2FC_T1": -0.212,
+      "mod_p_T1": 0.04611
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "SCRG1",
+      "log2FC_T0": 0.611,
+      "log2FC_T1": 0.391,
+      "mod_p_T1": 0.01842
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ICAM5",
+      "log2FC_T0": -0.541,
+      "log2FC_T1": -0.526,
+      "mod_p_T1": 0.03682
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PRIM1",
+      "log2FC_T0": 0.828,
+      "log2FC_T1": 0.368,
+      "mod_p_T1": 0.00743
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "RERG",
+      "log2FC_T0": -0.747,
+      "log2FC_T1": -0.391,
+      "mod_p_T1": 0.00424
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "POU3F4",
+      "log2FC_T0": -0.988,
+      "log2FC_T1": -0.55,
+      "mod_p_T1": 0.0074
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "EFNB2",
+      "log2FC_T0": -0.888,
+      "log2FC_T1": -0.409,
+      "mod_p_T1": 0.02348
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "KLF13",
+      "log2FC_T0": -0.45,
+      "log2FC_T1": -0.409,
+      "mod_p_T1": 0.02375
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "SLC39A8",
+      "log2FC_T0": 0.855,
+      "log2FC_T1": 0.403,
+      "mod_p_T1": 0.04763
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "XPR1",
+      "log2FC_T0": -0.658,
+      "log2FC_T1": -0.278,
+      "mod_p_T1": 0.02062
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PSMC5",
+      "log2FC_T0": 0.25,
+      "log2FC_T1": 0.282,
+      "mod_p_T1": 0.01594
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "RAB31",
+      "log2FC_T0": 0.362,
+      "log2FC_T1": 0.235,
+      "mod_p_T1": 0.02043
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "SLC24A4",
+      "log2FC_T0": -0.915,
+      "log2FC_T1": -0.713,
+      "mod_p_T1": 0.00035
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "FNDC9",
+      "log2FC_T0": -1.033,
+      "log2FC_T1": -0.782,
+      "mod_p_T1": 0.04582
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ZC3H4",
+      "log2FC_T0": -0.527,
+      "log2FC_T1": -0.246,
+      "mod_p_T1": 0.01308
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PRR13",
+      "log2FC_T0": 0.575,
+      "log2FC_T1": 0.326,
+      "mod_p_T1": 0.00938
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ZCCHC14",
+      "log2FC_T0": -0.44,
+      "log2FC_T1": -0.269,
+      "mod_p_T1": 0.02481
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "GDA",
+      "log2FC_T0": -0.679,
+      "log2FC_T1": -0.56,
+      "mod_p_T1": 0.01775
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "SYT6",
+      "log2FC_T0": -1.062,
+      "log2FC_T1": -0.717,
+      "mod_p_T1": 0.00523
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "LMO2",
+      "log2FC_T0": 0.52,
+      "log2FC_T1": 0.298,
+      "mod_p_T1": 0.03189
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "CAV2",
+      "log2FC_T0": 0.52,
+      "log2FC_T1": 0.346,
+      "mod_p_T1": 0.02585
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "TEK",
+      "log2FC_T0": 0.524,
+      "log2FC_T1": 0.257,
+      "mod_p_T1": 0.02088
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "FOXO3",
+      "log2FC_T0": -0.558,
+      "log2FC_T1": -0.309,
+      "mod_p_T1": 0.04726
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PER3",
+      "log2FC_T0": -0.381,
+      "log2FC_T1": -0.342,
+      "mod_p_T1": 0.03754
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "GRM5",
+      "log2FC_T0": -0.643,
+      "log2FC_T1": -0.44,
+      "mod_p_T1": 0.01678
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "CMBL",
+      "log2FC_T0": 0.6,
+      "log2FC_T1": 0.38,
+      "mod_p_T1": 0.03883
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "CTSH",
+      "log2FC_T0": 0.618,
+      "log2FC_T1": 0.262,
+      "mod_p_T1": 0.01895
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ARHGEF17",
+      "log2FC_T0": -0.45,
+      "log2FC_T1": -0.2,
+      "mod_p_T1": 0.04473
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "CD53",
+      "log2FC_T0": 0.791,
+      "log2FC_T1": 0.319,
+      "mod_p_T1": 0.04288
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "APLNR",
+      "log2FC_T0": 1.52,
+      "log2FC_T1": 0.643,
+      "mod_p_T1": 0.02989
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "TENM2",
+      "log2FC_T0": -0.5,
+      "log2FC_T1": -0.407,
+      "mod_p_T1": 0.04897
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ISLR2",
+      "log2FC_T0": -0.357,
+      "log2FC_T1": -0.512,
+      "mod_p_T1": 0.02831
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "TMEM132A",
+      "log2FC_T0": -0.59,
+      "log2FC_T1": -0.36,
+      "mod_p_T1": 0.03737
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ETS2",
+      "log2FC_T0": -0.5,
+      "log2FC_T1": -0.342,
+      "mod_p_T1": 0.02323
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "FUCA1",
+      "log2FC_T0": 0.346,
+      "log2FC_T1": 0.188,
+      "mod_p_T1": 0.04327
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "LSP1",
+      "log2FC_T0": 0.977,
+      "log2FC_T1": 0.763,
+      "mod_p_T1": 0.003
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "CA4",
+      "log2FC_T0": 0.811,
+      "log2FC_T1": 0.482,
+      "mod_p_T1": 0.01269
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PHYH",
+      "log2FC_T0": 0.257,
+      "log2FC_T1": 0.254,
+      "mod_p_T1": 0.02611
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PSME2",
+      "log2FC_T0": 0.333,
+      "log2FC_T1": 0.347,
+      "mod_p_T1": 0.004
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "SMAD3",
+      "log2FC_T0": -0.651,
+      "log2FC_T1": -0.234,
+      "mod_p_T1": 0.04639
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ZKSCAN2",
+      "log2FC_T0": -0.691,
+      "log2FC_T1": -0.402,
+      "mod_p_T1": 0.03205
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "PTN",
+      "log2FC_T0": 0.67,
+      "log2FC_T1": 0.197,
+      "mod_p_T1": 0.04272
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "HACD2",
+      "log2FC_T0": 0.456,
+      "log2FC_T1": 0.226,
+      "mod_p_T1": 0.03457
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "ELAPOR1",
+      "log2FC_T0": -0.525,
+      "log2FC_T1": -0.464,
+      "mod_p_T1": 0.00146
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "VAMP8",
+      "log2FC_T0": 0.641,
+      "log2FC_T1": 0.272,
+      "mod_p_T1": 0.04388
+    },
+    {
+      "contrast_set": "paroxetine:nucleus_accumbens",
+      "gene": "GABRA4",
+      "log2FC_T0": -0.623,
+      "log2FC_T1": -0.349,
+      "mod_p_T1": 0.02295
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "THEM6",
+      "log2FC_T0": 1.913,
+      "log2FC_T1": 0.973,
+      "mod_p_T1": 0.04318
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "PPP1R14A",
+      "log2FC_T0": 0.899,
+      "log2FC_T1": 0.388,
+      "mod_p_T1": 0.02993
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "JUND",
+      "log2FC_T0": 0.9,
+      "log2FC_T1": 0.444,
+      "mod_p_T1": 0.03222
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "METRN",
+      "log2FC_T0": 0.737,
+      "log2FC_T1": 0.473,
+      "mod_p_T1": 0.01813
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "H2AJ",
+      "log2FC_T0": 0.81,
+      "log2FC_T1": 0.441,
+      "mod_p_T1": 0.02729
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "MARCKSL1",
+      "log2FC_T0": 0.613,
+      "log2FC_T1": 0.298,
+      "mod_p_T1": 0.0328
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "CRLF2",
+      "log2FC_T0": 0.6,
+      "log2FC_T1": 0.342,
+      "mod_p_T1": 0.04336
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "NFKBIL1",
+      "log2FC_T0": 0.591,
+      "log2FC_T1": 0.27,
+      "mod_p_T1": 0.03526
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "GAREM2",
+      "log2FC_T0": 0.531,
+      "log2FC_T1": 0.326,
+      "mod_p_T1": 0.02614
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "VPS37D",
+      "log2FC_T0": 0.508,
+      "log2FC_T1": 0.428,
+      "mod_p_T1": 0.03993
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "ALKBH7",
+      "log2FC_T0": 0.536,
+      "log2FC_T1": 0.322,
+      "mod_p_T1": 0.03878
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "FAM222A",
+      "log2FC_T0": 0.494,
+      "log2FC_T1": 0.401,
+      "mod_p_T1": 0.02032
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "HAPLN2",
+      "log2FC_T0": 0.507,
+      "log2FC_T1": 0.449,
+      "mod_p_T1": 0.00225
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "STS",
+      "log2FC_T0": 0.504,
+      "log2FC_T1": 0.532,
+      "mod_p_T1": 0.00155
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "BBLN",
+      "log2FC_T0": 0.464,
+      "log2FC_T1": 0.271,
+      "mod_p_T1": 0.04428
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "ABHD8",
+      "log2FC_T0": 0.436,
+      "log2FC_T1": 0.289,
+      "mod_p_T1": 0.04308
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "ENHO",
+      "log2FC_T0": 0.445,
+      "log2FC_T1": 0.393,
+      "mod_p_T1": 0.02459
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "GJC2",
+      "log2FC_T0": 0.433,
+      "log2FC_T1": 0.301,
+      "mod_p_T1": 0.03053
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "CCDC9",
+      "log2FC_T0": 0.419,
+      "log2FC_T1": 0.244,
+      "mod_p_T1": 0.03225
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "GAS2L1",
+      "log2FC_T0": 0.399,
+      "log2FC_T1": 0.216,
+      "mod_p_T1": 0.046
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "NDUFS7",
+      "log2FC_T0": 0.395,
+      "log2FC_T1": 0.373,
+      "mod_p_T1": 0.03232
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "ADRM1",
+      "log2FC_T0": 0.388,
+      "log2FC_T1": 0.16,
+      "mod_p_T1": 0.04582
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "FBRSL1",
+      "log2FC_T0": 0.385,
+      "log2FC_T1": 0.233,
+      "mod_p_T1": 0.03192
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "CHPF",
+      "log2FC_T0": 0.382,
+      "log2FC_T1": 0.268,
+      "mod_p_T1": 0.04235
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "CKB",
+      "log2FC_T0": 0.378,
+      "log2FC_T1": 0.351,
+      "mod_p_T1": 0.03768
+    },
+    {
+      "contrast_set": "finasteride:hypothalamus",
+      "gene": "PHF1",
+      "log2FC_T0": 0.318,
+      "log2FC_T1": 0.206,
+      "mod_p_T1": 0.03411
+    },
+    {
+      "contrast_set": "finasteride:hippocampus",
+      "gene": "AATK",
+      "log2FC_T0": 0.231,
+      "log2FC_T1": 0.17,
+      "mod_p_T1": 0.03749
+    },
+    {
+      "contrast_set": "finasteride:hippocampus",
+      "gene": "ENSRNOG00000068307",
+      "log2FC_T0": 2.709,
+      "log2FC_T1": 1.376,
+      "mod_p_T1": 0.03217
+    }
+  ],
+  "alphagenome": {
+    "htr2c_rs3813929": {
+      "gene": "HTR2C",
+      "variant": "rs3813929",
+      "alt_allele": "T",
+      "median_lfc": 0.0538,
+      "rank_of_31": 2,
+      "percentile": 96.7,
+      "fold_over_median_control": 12.8
+    },
+    "srd5a2_polycomb": {
+      "gene": "SRD5A2",
+      "locus_hg38": "chr2:31,580,000-31,581,500",
+      "mark": "H3K27me3",
+      "brain_mean_signal": 1906.0,
+      "spinal_cord_mean_signal": 1694.0,
+      "tibial_nerve_distal_dnase_bp": -22500
+    }
+  }
+}

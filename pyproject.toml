@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pssdsim"
+version = "0.1.0"
+description = "In-silico systems-pharmacology simulator and self-evolving intervention discovery engine grounded in PSSD Atlas (H1-H6 mechanistic hypotheses)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+pssdsim = "pssdsim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pssdsim*"]

@@ -1,0 +1,112 @@
+"""Unit tests for pssdsim dynamical system, bistability, evolution, and reporting."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from pssdsim.atlas_sync import load_atlas_snapshot
+from pssdsim.cli import main as cli_main
+from pssdsim.cohorts import TRIGGER_DRUGS, create_virtual_patient, make_trigger_drug
+from pssdsim.evolution import EvolutionConfig, SelfEvolvingDiscoverer
+from pssdsim.interventions import open_targets_leads_for_intervention
+from pssdsim.mechanisms import (
+    PatientParameters,
+    PatientState,
+    derivatives,
+    health_index,
+    simulate_trajectory,
+)
+from pssdsim.report import evolution_to_dict, render_html_dashboard, render_markdown_report
+
+
+class TestMechanismsAndBistability(unittest.TestCase):
+    def test_atlas_snapshot_and_empirical_drug_profiles(self):
+        snap = load_atlas_snapshot()
+        self.assertGreaterEqual(len(snap.get("chembl_binding", {})), 20)
+        self.assertGreaterEqual(len(snap.get("open_targets", {})), 35)
+        self.assertGreaterEqual(len(snap.get("cellgemma_neg_control_free_hits", [])), 8)
+        for key in TRIGGER_DRUGS:
+            ex = make_trigger_drug(key)
+            self.assertGreater(ex.suppress_N, 0.0)
+            self.assertGreater(ex.withdrawal_C_spike, 0.0)
+        ot = open_targets_leads_for_intervention("htr2c_antagonist")
+        self.assertIn("HTR2C", ot["matched_open_targets_genes"])
+
+    def test_healthy_fixed_point_is_exact(self):
+        state = PatientState()
+        params = PatientParameters(feedback_gain=1.25)
+        d = derivatives(0.0, state.as_tuple(), params)
+        for val in d:
+            self.assertAlmostEqual(val, 0.0, places=9)
+        self.assertAlmostEqual(health_index(state), 1.0, places=9)
+
+    def test_resilient_patient_recovers_after_washout(self):
+        vp = create_virtual_patient("R1", "resilient_control", "ssri_paroxetine", rng=None, jitter=0.0)
+        self.assertGreater(health_index(vp.locked_state), 0.90)
+        sim = simulate_trajectory(vp.params, initial_state=vp.locked_state, t_start=0.0, t_end=90.0)
+        self.assertGreater(sim.final_health, 0.98)
+
+    def test_susceptible_subgroups_lock_into_persistent_attractor(self):
+        for sg, trig in [
+            ("neurosteroid_gut", "finasteride"),
+            ("peripheral_sensory", "ssri_sertraline"),
+            ("autonomic_htr2c", "olanzapine"),
+            ("mixed_severe", "ssri_paroxetine"),
+        ]:
+            vp = create_virtual_patient("S1", sg, trig, rng=None, jitter=0.0)
+            h_lock = health_index(vp.locked_state)
+            self.assertLess(h_lock, 0.45, f"{sg} should lock into pathological attractor")
+            # Confirm stability 120 days later with zero drug
+            sim = simulate_trajectory(vp.params, initial_state=vp.locked_state, t_start=0.0, t_end=120.0)
+            self.assertLess(abs(sim.final_health - h_lock), 0.05)
+
+
+class TestEvolutionAndReporting(unittest.TestCase):
+    def test_self_evolving_discovery_outperforms_monotherapy(self):
+        cfg = EvolutionConfig(
+            generations=10,
+            population_size=18,
+            n_per_subgroup=1,
+            coevolution_interval=5,
+            max_adversarial_patients=2,
+            seed=42,
+        )
+        res = SelfEvolvingDiscoverer(cfg).run()
+        best = res.best_evaluation
+        best_mono = res.monotherapy_benchmarks[0]
+
+        # Co-evolutionary cohort grew with adversarial stress-test patients
+        self.assertGreater(len(res.active_cohort), len(res.benchmark_cohort))
+        # Evolved protocol achieves substantially higher durable health than any monotherapy
+        self.assertGreater(best.mean_durable_health, best_mono.mean_durable_health + 0.30)
+        self.assertGreaterEqual(best.remission_rate, 0.75)
+
+        # Report renderers produce valid outputs
+        md = render_markdown_report(res)
+        self.assertIn("Best Evolved Multi-Phase Protocol", md)
+        html = render_html_dashboard(res)
+        self.assertIn("pssdsim — Self-Evolving Mechanistic Attractor Simulator", html)
+        data = evolution_to_dict(res)
+        self.assertEqual(len(data["history"]), cfg.generations)
+
+    def test_cli_evolve_and_simulate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rc1 = cli_main(["simulate", "--drug", "finasteride", "--subgroup", "neurosteroid_gut"])
+            self.assertEqual(rc1, 0)
+            rc2 = cli_main([
+                "evolve",
+                "--generations", "4",
+                "--population", "10",
+                "--per-subgroup", "1",
+                "--out", tmp,
+            ])
+            self.assertEqual(rc2, 0)
+            self.assertTrue((Path(tmp) / "report.md").exists())
+            self.assertTrue((Path(tmp) / "dashboard.html").exists())
+            parsed = json.loads((Path(tmp) / "results.json").read_text(encoding="utf-8"))
+            self.assertIn("best_protocol", parsed)
+
+
+if __name__ == "__main__":
+    unittest.main()

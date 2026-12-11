@@ -1,0 +1,756 @@
+"""Report generation (Markdown, JSON, and standalone interactive HTML dashboard)."""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, List
+
+from .atlas_sync import load_atlas_snapshot
+from .cohorts import SUBGROUPS, TRIGGER_DRUGS, make_trigger_drug
+from .evolution import EvolutionResult, ProtocolEvaluation
+from .interventions import INTERVENTION_CATALOG, open_targets_leads_for_intervention
+from .mechanisms import AXIS_METADATA
+
+
+def evolution_to_dict(result: EvolutionResult) -> Dict[str, Any]:
+    """Serialize an EvolutionResult into a JSON-friendly dictionary."""
+    best = result.best_evaluation
+    snap = load_atlas_snapshot()
+
+    # Pick one representative trajectory per subgroup from the best protocol
+    rep_trajectories: Dict[str, Dict[str, Any]] = {}
+    for out in best.outcomes:
+        if out.subgroup not in rep_trajectories:
+            traj = out.trajectory
+            rep_trajectories[out.subgroup] = {
+                "patient_id": out.patient_id,
+                "subgroup": out.subgroup,
+                "subgroup_label": SUBGROUPS.get(out.subgroup, {}).get("label", out.subgroup),
+                "trigger_key": out.trigger_key,
+                "trigger_name": TRIGGER_DRUGS.get(out.trigger_key, out.trigger_key),
+                "baseline_health": round(out.baseline_health, 4),
+                "end_treatment_health": round(out.end_treatment_health, 4),
+                "durable_health": round(out.durable_health, 4),
+                "durable_remission": out.durable_remission,
+                "times": traj.times,
+                "health": [round(h, 4) for h in traj.health_scores],
+                "axes": {
+                    axis: [round(getattr(st, axis), 4) for st in traj.states]
+                    for axis in ("N", "P", "R", "V", "I", "H", "C", "E")
+                },
+            }
+
+    # Export empirically parameterized trigger drug profiles for the live browser sandbox
+    drug_profiles: Dict[str, Dict[str, Any]] = {}
+    for key in TRIGGER_DRUGS:
+        ex = make_trigger_drug(key)
+        drug_profiles[key] = {
+            "name": ex.name,
+            "drug_class": ex.drug_class,
+            "suppress_N": ex.suppress_N,
+            "stress_P": ex.stress_P,
+            "suppress_R": ex.suppress_R,
+            "stress_V": ex.stress_V,
+            "induce_I": ex.induce_I,
+            "induce_H": ex.induce_H,
+            "induce_C": ex.induce_C,
+            "wd_H": ex.withdrawal_H_spike,
+            "wd_C": ex.withdrawal_C_spike,
+            "wd_I": ex.withdrawal_I_spike,
+        }
+
+    return {
+        "disclaimer": (
+            "In-silico systems-pharmacology hypothesis-generation simulator grounded in "
+            "R0N1N9/pssdatlas (H1-H6, ChEMBL pKi, Open Targets, FAERS, AlphaGenome, CellGemma). "
+            "Not medical advice; all outputs require experimental and clinical validation."
+        ),
+        "atlas_grounding": {
+            "source_repo": snap.get("source_repo", "R0N1N9/pssdatlas"),
+            "source_commit_sha": snap.get("source_commit_sha", ""),
+            "faers_date": snap.get("faers_date", ""),
+            "faers_n_clean_reports": snap.get("faers_n_clean_reports", 0),
+            "n_chembl_drugs": len(snap.get("chembl_binding", {})),
+            "n_open_targets": len(snap.get("open_targets", {})),
+            "n_persistence_genes": len(snap.get("persistence_genes", [])),
+            "cellgemma_neg_control_free_hits": snap.get("cellgemma_neg_control_free_hits", []),
+            "alphagenome": snap.get("alphagenome", {}),
+        },
+        "drug_profiles": drug_profiles,
+        "config": {
+            "generations": result.config.generations,
+            "population_size": result.config.population_size,
+            "treatment_days": result.config.treatment_days,
+            "post_washout_days": result.config.post_washout_days,
+            "n_per_subgroup": result.config.n_per_subgroup,
+            "seed": result.config.seed,
+            "benchmark_cohort_size": len(result.benchmark_cohort),
+            "final_active_cohort_size": len(result.active_cohort),
+        },
+        "history": [
+            {
+                "generation": h.generation,
+                "best_fitness": round(h.best_fitness, 4),
+                "mean_fitness": round(h.mean_fitness, 4),
+                "best_durable_health": round(h.best_durable_health, 4),
+                "best_remission_rate": round(h.best_remission_rate, 4),
+                "best_burden": round(h.best_burden, 4),
+                "cohort_size": h.cohort_size,
+                "adversarial_added": h.adversarial_added,
+            }
+            for h in result.history
+        ],
+        "best_protocol": best.summary_dict(),
+        "pareto_front": [ev.summary_dict() for ev in result.pareto_front],
+        "monotherapy_benchmarks": [ev.summary_dict() for ev in result.monotherapy_benchmarks],
+        "representative_trajectories": rep_trajectories,
+        "axis_metadata": AXIS_METADATA,
+        "subgroups": SUBGROUPS,
+        "intervention_catalog": {
+            k: {
+                "id": v.id,
+                "name": v.name,
+                "axis": v.axis,
+                "atlas_targets": v.atlas_targets,
+                "mechanism": v.mechanism,
+                "burden_weight": v.burden_weight,
+                "needs_taper": v.needs_taper,
+                "open_targets": open_targets_leads_for_intervention(k),
+            }
+            for k, v in INTERVENTION_CATALOG.items()
+        },
+    }
+
+
+def render_markdown_report(result: EvolutionResult) -> str:
+    """Render a clean Markdown research report summarizing the evolutionary discovery run."""
+    best = result.best_evaluation
+    snap = load_atlas_snapshot()
+    sha = str(snap.get("source_commit_sha", ""))[:10] or "local"
+    cg_hits = snap.get("cellgemma_neg_control_free_hits", [])
+
+    lines: List[str] = [
+        "# pssdsim — Self-Evolving Intervention Discovery Report",
+        "",
+        "> **Research Disclaimer:** `pssdsim` is an in-silico dynamical-systems hypothesis generator "
+        "grounded in [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas) (H1–H6, ChEMBL pKi, "
+        "Open Targets, FDA FAERS, AlphaGenome, and CellGemma). "
+        "It is **not** medical advice and does not validate clinical safety or efficacy.",
+        "",
+        "## 1. Empirical Grounding (`R0N1N9/pssdatlas`)",
+        f"- **Synced Atlas Commit:** `{sha}`",
+        f"- **ChEMBL Receptor Binding Profiles:** `{len(snap.get('chembl_binding', {}))}` drugs (`pKi` across `SLC6A4`, `SRD5A1/2`, `DRD2`, `HTR2C`, `HRH1`, `ADRA2A/C`)",
+        f"- **Open Targets Druggability Map:** `{len(snap.get('open_targets', {}))}` targets",
+        f"- **Co-Prescription-Cleaned FAERS Background:** `{snap.get('faers_n_clean_reports', 0):,}` clean reports (`{snap.get('faers_date', '')}`)",
+        f"- **CellGemma Cross-Class Negative-Control-Free Hits:** `{len(cg_hits)}` genes (`+DPYSL2/CRMP2`, `-ARID4B`, `-WDR1`, `-SF3B4`, `+SAPCD2`, `+CGNL1`, `-PLEKHH2`, `-BMERB1`, `+MAP1A`, `+SLC2A1`)",
+        "- **AlphaGenome Priors:** `HTR2C rs3813929` (#2/31, 96.7th pct, `+0.0538` LFC) & `SRD5A2` Polycomb `H3K27me3` poise (`1906.0` brain / `1694.0` spinal cord)",
+        "",
+        "## 2. Run Summary",
+        f"- **Generations:** {result.config.generations} (population size {result.config.population_size})",
+        f"- **Benchmark cohort:** {len(result.benchmark_cohort)} virtual patients across {len(best.subgroup_durable_health)} endophenotypes",
+        f"- **Co-evolutionary stress-test cohort:** grew to {len(result.active_cohort)} virtual patients",
+        f"- **Evaluation horizon:** {int(result.config.treatment_days)} days treatment + {int(result.config.post_washout_days)} days zero-treatment durability washout",
+        "",
+        "## 3. Best Evolved Multi-Phase Protocol",
+        f"- **Mean Baseline Health (post-drug lock-in):** `{best.mean_baseline_health:.3f}`",
+        f"- **Mean End-of-Treatment Health (Day {int(result.config.treatment_days)}):** `{best.mean_end_treatment_health:.3f}`",
+        f"- **Mean Durable Health (Day {int(result.config.treatment_days + result.config.post_washout_days)}, 90d post-stop):** `{best.mean_durable_health:.3f}`",
+        f"- **Durable Remission Rate:** `{best.remission_rate:.1%}` (mean relapse drop: `{best.mean_relapse_drop:.3f}`)",
+        f"- **Protocol Burden / Complexity Score:** `{best.burden_score:.3f}` ({len(best.protocol.steps)} steps)",
+        "",
+        "| Pathway / Intervention | Axis | Atlas Targets | Window (Days) | Intensity | Taper | Open Targets (Marketed / Clinical) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+
+    for s in sorted(best.protocol.steps, key=lambda x: (x.start_day, x.intervention_id)):
+        spec = INTERVENTION_CATALOG[s.intervention_id]
+        ot_info = open_targets_leads_for_intervention(s.intervention_id)
+        ot_str = f"{ot_info['total_marketed_drugs']} marketed / {ot_info['total_clinical_candidates']} clinical"
+        lines.append(
+            f"| {spec.name} | {spec.axis} | `{spec.atlas_targets}` | "
+            f"Day {int(s.start_day)}–{int(s.start_day + s.duration_days)} ({int(s.duration_days)}d) | "
+            f"{s.intensity:.2f} | {int(s.taper_days)}d | {ot_str} |"
+        )
+
+    lines.extend([
+        "",
+        "## 4. Subgroup Breakdown (Best Evolved Protocol)",
+        "| Subgroup | Mean Durable Health | Durable Remission Rate |",
+        "|---|---|---|",
+    ])
+    for sg, dur in best.subgroup_durable_health.items():
+        label = SUBGROUPS.get(sg, {}).get("label", sg)
+        rem = best.subgroup_remission_rate.get(sg, 0.0)
+        lines.append(f"| {label} | `{dur:.3f}` | `{rem:.1%}` |")
+
+    lines.extend([
+        "",
+        "## 5. Benchmark: Single-Target Monotherapies (Same Cohort)",
+        "| Monotherapy | End-of-Tx Health | Durable Health (+90d) | Relapse Drop | Remission Rate |",
+        "|---|---|---|---|---|",
+    ])
+    for m in result.monotherapy_benchmarks:
+        lines.append(
+            f"| {m.protocol.name.replace('Monotherapy: ', '')} | `{m.mean_end_treatment_health:.3f}` | "
+            f"`{m.mean_durable_health:.3f}` | `{m.mean_relapse_drop:.3f}` | `{m.remission_rate:.1%}` |"
+        )
+
+    lines.extend([
+        "",
+        "## 6. Pareto Front (Durable Health vs. Protocol Burden)",
+        "| # | Steps | Burden | Durable Health | Remission Rate | Pathways |",
+        "|---|---|---|---|---|---|",
+    ])
+    for i, ev in enumerate(result.pareto_front, 1):
+        axes = ", ".join(INTERVENTION_CATALOG[s.intervention_id].axis for s in ev.protocol.steps)
+        lines.append(
+            f"| {i} | {len(ev.protocol.steps)} | `{ev.burden_score:.3f}` | "
+            f"`{ev.mean_durable_health:.3f}` | `{ev.remission_rate:.1%}` | {axes} |"
+        )
+
+    return "\n".join(lines) + "\n"
+
+
+def render_html_dashboard(result: EvolutionResult) -> str:
+    """Render a self-contained interactive HTML simulator & evolution dashboard."""
+    payload = json.dumps(evolution_to_dict(result))
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>pssdsim — Self-Evolving PSSD Mechanistic Simulator</title>
+<style>
+  :root {{
+    --bg: #0b101b;
+    --panel: #131b2e;
+    --panel-2: #19243d;
+    --border: #253454;
+    --text: #e6edf7;
+    --muted: #8fa3c4;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{
+    margin: 0; padding: 24px;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }}
+  .container {{ max-width: 1280px; margin: 0 auto; }}
+  header {{
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;
+  }}
+  h1 {{ margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }}
+  .subtitle {{ color: var(--muted); font-size: 0.92rem; margin-top: 4px; }}
+  .badge {{
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600; background: rgba(56,189,248,0.14); color: var(--accent);
+    border: 1px solid rgba(56,189,248,0.35);
+  }}
+  .disclaimer {{
+    background: rgba(251,191,36,0.09); border: 1px solid rgba(251,191,36,0.3);
+    color: #fde68a; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 20px;
+  }}
+  .grid-4 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }}
+  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 18px; margin-bottom: 20px; }}
+  .card {{
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+  }}
+  .card h2 {{ margin: 0 0 10px; font-size: 1.05rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; }}
+  .metric-label {{ font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }}
+  .metric-val {{ font-size: 1.85rem; font-weight: 700; margin-top: 4px; }}
+  .metric-sub {{ font-size: 0.82rem; color: var(--muted); margin-top: 2px; }}
+  .green {{ color: var(--green); }}
+  .accent {{ color: var(--accent); }}
+  .amber {{ color: var(--amber); }}
+  .rose {{ color: var(--rose); }}
+  canvas {{ width: 100%; height: 280px; display: block; background: #0e1525; border-radius: 10px; border: 1px solid var(--border); }}
+  .controls {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }}
+  label {{ font-size: 0.84rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }}
+  select, input[type="range"] {{
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 0.86rem;
+  }}
+  button {{
+    background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none;
+    border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+  }}
+  button.secondary {{ background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }}
+  button:hover {{ filter: brightness(1.1); }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 0.85rem; }}
+  th, td {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }}
+  th {{ color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }}
+  .gantt-row {{ display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.83rem; }}
+  .gantt-label {{ width: 230px; flex-shrink: 0; color: var(--text); }}
+  .gantt-track {{ flex: 1; height: 22px; background: #0e1525; border-radius: 6px; position: relative; border: 1px solid var(--border); overflow: hidden; }}
+  .gantt-bar {{ position: absolute; top: 2px; bottom: 2px; border-radius: 4px; display: flex; align-items: center; padding-left: 6px; font-size: 0.72rem; font-weight: 600; color: #0b101b; }}
+  .legend {{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }}
+  .legend span {{ display: inline-flex; align-items: center; gap: 5px; }}
+  .dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; }}
+  .pill-grid {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }}
+  .pill {{
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); font-size: 0.8rem; cursor: pointer; user-select: none;
+  }}
+  .pill.active {{ border-color: var(--green); background: rgba(52,211,153,0.16); color: #a7f3d0; }}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>pssdsim — Self-Evolving Mechanistic Attractor Simulator</h1>
+      <div class="subtitle">8-Axis Coupled Dynamical System (H1–H6 + Epigenetic Lock) grounded in <strong>R0N1N9/pssdatlas</strong></div>
+    </div>
+    <span class="badge">In-Silico Hypothesis Generator</span>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Research Use Only:</strong> This simulator models theoretical pathway interactions from <code>R0N1N9/pssdatlas</code> to explore why persistent post-drug states lock in after washout and what multi-axis timing strategies could theoretically break the bistable attractor. It is <strong>not medical advice</strong>.
+  </div>
+
+  <div class="grid-4" id="kpi-grid"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>Self-Evolving Discovery Trajectory</span>
+        <span style="font-size:0.78rem;color:var(--muted)" id="evo-meta"></span>
+      </h2>
+      <canvas id="evoCanvas" width="600" height="280"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#34d399"></i>Best Durable Health (+90d)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>Best Remission Rate</span>
+        <span><i class="dot" style="background:#a78bfa"></i>Best Fitness</span>
+        <span><i class="dot" style="background:#fbbf24"></i>Mean Population Fitness</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Best Evolved Multi-Phase Protocol</span>
+        <span style="font-size:0.78rem;color:var(--green)" id="proto-meta"></span>
+      </h2>
+      <div id="gantt-container"></div>
+      <div style="margin-top:14px;font-size:0.8rem;color:var(--muted)">
+        Timeline shows active treatment window (Days 0–120). All interventions stop by Day 120; durability is verified through Day 210 (90 days zero-treatment washout).
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h2>
+      <span>Interactive Sandbox — Test Attractor Lock-In &amp; Custom Multi-Axis Protocols</span>
+      <button id="btn-apply-evolved">Load Best Evolved Protocol</button>
+    </h2>
+    <div class="controls">
+      <label>Trigger Drug (ChEMBL pKi + CellGemma + FAERS)
+        <select id="sel-drug"></select>
+      </label>
+      <label>Virtual Patient Endophenotype
+        <select id="sel-subgroup">
+          <option value="mixed_severe">Mixed Multi-Axis Lock-In (H1-H6)</option>
+          <option value="neurosteroid_gut">Neurosteroid-Gut Axis (H1+H5)</option>
+          <option value="peripheral_sensory">Peripheral Small-Fibre (H2)</option>
+          <option value="autonomic_htr2c">Autonomic / 5-HT2C Rebound (H6+H6a)</option>
+          <option value="resilient_control">Resilient Control (Recovers Naturally)</option>
+        </select>
+      </label>
+      <label>Feedback Gain: <span id="lbl-gain">1.26</span>
+        <input type="range" id="rng-gain" min="0.4" max="1.6" step="0.02" value="1.26" />
+      </label>
+      <label>Intervention Intensity: <span id="lbl-int">0.75</span>
+        <input type="range" id="rng-int" min="0.2" max="1.0" step="0.05" value="0.75" />
+      </label>
+      <button class="secondary" id="btn-clear-iv">Clear All Interventions</button>
+    </div>
+    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:4px;">Toggle Pathway Interventions (applied Days 180–260, then 90-day zero-treatment durability washout):</div>
+    <div class="pill-grid" id="iv-pills"></div>
+    <div style="margin-top:14px;">
+      <canvas id="sandboxCanvas" width="1180" height="300"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#34d399"></i>Health Index</span>
+        <span><i class="dot" style="background:#38bdf8"></i>N (Neurosteroids H1)</span>
+        <span><i class="dot" style="background:#60a5fa"></i>P (Peripheral H2)</span>
+        <span><i class="dot" style="background:#a78bfa"></i>R (Reward/DA H3)</span>
+        <span><i class="dot" style="background:#fb7185"></i>I (Inflammation H5)</span>
+        <span><i class="dot" style="background:#fbbf24"></i>H (Hyperarousal H6)</span>
+        <span><i class="dot" style="background:#f97316"></i>C (5-HT2C H6a)</span>
+        <span><i class="dot" style="background:#e879f9"></i>E (Epigenetic Lock)</span>
+      </div>
+      <div id="sandbox-summary" style="margin-top:10px;font-size:0.88rem;color:var(--text)"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Benchmark: Single-Target Monotherapies vs. Evolved</h2>
+      <table id="mono-table">
+        <thead>
+          <tr><th>Intervention</th><th>End-Tx</th><th>Durable (+90d)</th><th>Relapse</th><th>Remission</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Pareto Frontier (Durable Health vs. Burden)</h2>
+      <table id="pareto-table">
+        <thead>
+          <tr><th>Steps</th><th>Burden</th><th>Durable Health</th><th>Remission</th><th>Pathways</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h2>
+      <span>Empirical Data Grounding — Synced from R0N1N9/pssdatlas</span>
+      <span style="font-size:0.78rem;color:var(--accent)" id="atlas-meta"></span>
+    </h2>
+    <div id="atlas-priors" style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;"></div>
+    <table id="cellgemma-table">
+      <thead>
+        <tr><th>CellGemma Context</th><th>Dir</th><th>Gene (Neg-Control-Free)</th><th>Cross-Class Drugs Hit</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const DATA = {payload};
+
+// --- KPI Cards ---
+const best = DATA.best_protocol;
+const bestMono = DATA.monotherapy_benchmarks[0];
+const kpis = [
+  {{ label: "Baseline Lock-In Health", val: best.mean_baseline_health.toFixed(3), sub: "90d post-drug untreated", cls: "rose" }},
+  {{ label: "Best Monotherapy Durable", val: bestMono.mean_durable_health.toFixed(3), sub: `Remission: ${{(bestMono.remission_rate*100).toFixed(0)}}% (relapse -${{bestMono.mean_relapse_drop.toFixed(3)}})`, cls: "amber" }},
+  {{ label: "Evolved Durable Health", val: best.mean_durable_health.toFixed(3), sub: `90d post-stop (${{best.protocol.num_steps}} steps)`, cls: "green" }},
+  {{ label: "Durable Remission Rate", val: `${{(best.remission_rate*100).toFixed(0)}}%`, sub: `Burden score: ${{best.burden_score.toFixed(2)}}`, cls: "accent" }},
+];
+document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+  <div class="card">
+    <div class="metric-label">${{k.label}}</div>
+    <div class="metric-val ${{k.cls}}">${{k.val}}</div>
+    <div class="metric-sub">${{k.sub}}</div>
+  </div>
+`).join("");
+
+document.getElementById("evo-meta").textContent =
+  `${{DATA.config.generations}} gens · cohort ${{DATA.config.benchmark_cohort_size}} → ${{DATA.config.final_active_cohort_size}} (co-evolved)`;
+document.getElementById("proto-meta").textContent =
+  `Remission ${{(best.remission_rate*100).toFixed(0)}}% · Burden ${{best.burden_score.toFixed(2)}}`;
+
+// --- Atlas Empirical Grounding Panel ---
+const ag = DATA.atlas_grounding || {{}};
+document.getElementById("atlas-meta").textContent =
+  `commit ${{(ag.source_commit_sha || "").slice(0, 10)}} · ${{ag.n_chembl_drugs || 0}} ChEMBL drugs · ${{ag.n_open_targets || 0}} Open Targets · ${{(ag.faers_n_clean_reports || 0).toLocaleString()}} clean FAERS`;
+const alpha = ag.alphagenome || {{}};
+const rs = alpha.htr2c_rs3813929 || {{}};
+const srd = alpha.srd5a2_polycomb || {{}};
+document.getElementById("atlas-priors").innerHTML =
+  `<strong>AlphaGenome Priors:</strong> <code>HTR2C rs3813929</code> rank #${{rs.rank_of_31 || 2}}/31 (${{rs.percentile || 96.7}}th pct, +${{rs.median_lfc || 0.0538}} LFC) · ` +
+  `<code>SRD5A2</code> Polycomb <code>H3K27me3</code> poise (brain ${{srd.brain_mean_signal || 1906}}, spinal ${{srd.spinal_cord_mean_signal || 1694}}) · ` +
+  `<strong>Melcangi/Giatti Persistence Genes:</strong> ${{ag.n_persistence_genes || 0}} nominally persistent washout genes.`;
+document.querySelector("#cellgemma-table tbody").innerHTML =
+  (ag.cellgemma_neg_control_free_hits || []).map(h => `
+    <tr>
+      <td><code>${{h.context}}</code></td>
+      <td class="${{h.direction === '+' ? 'green' : 'rose'}}"><strong>${{h.direction}}</strong></td>
+      <td><strong><code>${{h.gene}}</code></strong></td>
+      <td>${{(h.all_drugs || []).join(", ")}}</td>
+    </tr>
+  `).join("");
+
+// --- Plot Evolution History ---
+(function drawEvo() {{
+  const canvas = document.getElementById("evoCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, pad = 38;
+  ctx.clearRect(0, 0, W, H);
+  const hist = DATA.history;
+  if (!hist.length) return;
+
+  ctx.strokeStyle = "#1e2c48"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {{
+    const y = pad + (H - 2*pad) * (i / 4);
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - 14, y); ctx.stroke();
+    ctx.fillStyle = "#7c91b5"; ctx.font = "11px sans-serif";
+    ctx.fillText((1 - i*0.25).toFixed(2), 6, y + 4);
+  }}
+
+  const xOf = (i) => pad + (W - pad - 16) * (i / Math.max(1, hist.length - 1));
+  const yOf = (v) => pad + (H - 2*pad) * (1 - Math.max(0, Math.min(1, v)));
+
+  const series = [
+    {{ key: "mean_fitness", color: "#fbbf24", width: 1.8 }},
+    {{ key: "best_fitness", color: "#a78bfa", width: 2.0 }},
+    {{ key: "best_remission_rate", color: "#38bdf8", width: 2.2 }},
+    {{ key: "best_durable_health", color: "#34d399", width: 2.8 }},
+  ];
+  for (const s of series) {{
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width;
+    ctx.beginPath();
+    hist.forEach((h, i) => {{
+      const x = xOf(i), y = yOf(h[s.key]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }});
+    ctx.stroke();
+  }}
+  hist.forEach((h, i) => {{
+    if (h.adversarial_added > 0) {{
+      const x = xOf(i);
+      ctx.strokeStyle = "rgba(251,113,133,0.45)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke();
+      ctx.setLineDash([]);
+    }}
+  }});
+}})();
+
+// --- Gantt Chart for Best Protocol ---
+const barColors = ["#34d399", "#38bdf8", "#a78bfa", "#fbbf24", "#fb7185"];
+document.getElementById("gantt-container").innerHTML = best.protocol.steps.map((s, idx) => {{
+  const left = (s.start_day / DATA.config.treatment_days) * 100;
+  const width = (s.duration_days / DATA.config.treatment_days) * 100;
+  const col = barColors[idx % barColors.length];
+  const ot = (DATA.intervention_catalog[s.intervention_id] || {{}}).open_targets || {{}};
+  const otNote = ot.total_marketed_drugs ? ` · ${{ot.total_marketed_drugs}} OT drugs` : "";
+  return `
+    <div class="gantt-row">
+      <div class="gantt-label"><strong>${{s.axis}}</strong> · ${{s.name.split(" (")[0]}}<div style="font-size:0.72rem;color:var(--muted)">${{otNote.replace(/^ · /, "")}}</div></div>
+      <div class="gantt-track">
+        <div class="gantt-bar" style="left:${{left}}%;width:${{width}}%;background:${{col}};">
+          d${{Math.round(s.start_day)}}–${{Math.round(s.end_day)}} (int ${{s.intensity.toFixed(2)}})
+        </div>
+      </div>
+    </div>
+  `;
+}}).join("");
+
+// --- Tables ---
+document.querySelector("#mono-table tbody").innerHTML =
+  DATA.monotherapy_benchmarks.map(m => `
+    <tr>
+      <td>${{m.protocol.name.replace("Monotherapy: ", "")}}</td>
+      <td>${{m.mean_end_treatment_health.toFixed(3)}}</td>
+      <td class="amber">${{m.mean_durable_health.toFixed(3)}}</td>
+      <td class="rose">-${{m.mean_relapse_drop.toFixed(3)}}</td>
+      <td>${{(m.remission_rate*100).toFixed(0)}}%</td>
+    </tr>
+  `).join("") + `
+    <tr style="background:rgba(52,211,153,0.08);font-weight:600;">
+      <td>★ Best Evolved (${{best.protocol.num_steps}} steps)</td>
+      <td>${{best.mean_end_treatment_health.toFixed(3)}}</td>
+      <td class="green">${{best.mean_durable_health.toFixed(3)}}</td>
+      <td class="green">-${{best.mean_relapse_drop.toFixed(3)}}</td>
+      <td class="green">${{(best.remission_rate*100).toFixed(0)}}%</td>
+    </tr>
+  `;
+
+document.querySelector("#pareto-table tbody").innerHTML =
+  DATA.pareto_front.map(ev => `
+    <tr>
+      <td>${{ev.protocol.num_steps}}</td>
+      <td>${{ev.burden_score.toFixed(3)}}</td>
+      <td class="${{ev.mean_durable_health >= 0.85 ? 'green' : 'amber'}}">${{ev.mean_durable_health.toFixed(3)}}</td>
+      <td>${{(ev.remission_rate*100).toFixed(0)}}%</td>
+      <td>${{ev.protocol.steps.map(s => s.axis).join(", ")}}</td>
+    </tr>
+  `).join("");
+
+// --- Live Client-Side ODE Sandbox (Empirically Parameterized from DATA.drug_profiles) ---
+const DRUGS = DATA.drug_profiles;
+const selDrug = document.getElementById("sel-drug");
+selDrug.innerHTML = Object.entries(DRUGS).map(([k, d]) => `<option value="${{k}}">${{d.name}}</option>`).join("");
+
+const SUBGROUP_PARAMS = {{
+  neurosteroid_gut:  {{ g:1.16, srd:1.42, neu:0.90, rew:1.00, vas:1.05, gut:1.42, htr:0.90, epi:1.12 }},
+  peripheral_sensory:{{ g:1.12, srd:1.05, neu:1.65, rew:1.00, vas:1.15, gut:1.10, htr:1.00, epi:1.08 }},
+  autonomic_htr2c:   {{ g:1.16, srd:1.00, neu:0.90, rew:1.28, vas:1.22, gut:1.00, htr:1.55, epi:1.15 }},
+  mixed_severe:      {{ g:1.26, srd:1.30, neu:1.30, rew:1.25, vas:1.25, gut:1.30, htr:1.30, epi:1.25 }},
+  resilient_control: {{ g:0.45, srd:0.75, neu:0.75, rew:0.75, vas:0.75, gut:0.75, htr:0.75, epi:0.70 }},
+}};
+const IV_SPECS = {{
+  neurosteroid_mod:      {{ label:"H1 Neurosteroid", bN:0.145, sI:0.030, sH:0.030 }},
+  peripheral_neuromod:   {{ label:"H2 Peripheral Neuromod", bP:0.120, bV:0.020 }},
+  reward_da_mod:         {{ label:"H3 Reward/DA", bR:0.130, rE:0.015 }},
+  vascular_rehab:        {{ label:"H4 Vascular Rehab", bV:0.125, bP:0.015 }},
+  gut_ppara_butyrate:    {{ label:"H5 Gut/PPARa", sI:0.155, bN:0.028 }},
+  sleep_autonomic_reset: {{ label:"H6 Sleep/Autonomic", sH:0.160, bV:0.025 }},
+  htr2c_antagonist:      {{ label:"H6a 5-HT2C Antag", sC:0.165, bR:0.025, sH:0.022 }},
+  plasticity_reset:      {{ label:"Epigenetic Plasticity", rE:0.095, bR:0.018 }},
+}};
+
+const activeIvs = new Set(best.protocol.steps.map(s => s.intervention_id));
+const pillBox = document.getElementById("iv-pills");
+function renderPills() {{
+  pillBox.innerHTML = Object.entries(IV_SPECS).map(([id, sp]) => `
+    <div class="pill ${{activeIvs.has(id) ? 'active' : ''}}" data-id="${{id}}">${{sp.label}}</div>
+  `).join("");
+  pillBox.querySelectorAll(".pill").forEach(el => {{
+    el.onclick = () => {{
+      const id = el.dataset.id;
+      if (activeIvs.has(id)) activeIvs.delete(id); else activeIvs.add(id);
+      renderPills(); runSandbox();
+    }};
+  }});
+}}
+
+function hill(x, k, n) {{ if (x <= 0) return 0; const xn = Math.pow(x, n); return xn / (Math.pow(k, n) + xn); }}
+function clamp(x) {{ return x < 0 ? 0 : (x > 1 ? 1 : x); }}
+function hIndex(y) {{
+  const func = 0.25*y[0] + 0.25*y[1] + 0.30*y[2] + 0.20*y[3];
+  const burd = 0.30*y[4] + 0.25*y[5] + 0.25*y[6] + 0.20*y[7];
+  return clamp(0.60*func + 0.40*(1 - burd));
+}}
+
+function runSandbox() {{
+  const drug = DRUGS[document.getElementById("sel-drug").value];
+  const sg = SUBGROUP_PARAMS[document.getElementById("sel-subgroup").value];
+  const g = parseFloat(document.getElementById("rng-gain").value);
+  const ivInt = parseFloat(document.getElementById("rng-int").value);
+  document.getElementById("lbl-gain").textContent = g.toFixed(2);
+  document.getElementById("lbl-int").textContent = ivInt.toFixed(2);
+
+  // Simulate Days 0-90 (On-Drug), 90-180 (Untreated Washout), 180-260 (Intervention), 260-350 (Post-Tx Durability)
+  const T = 350;
+  let y = [1, 1, 1, 1, 0, 0, 0, 0];
+  const hist = [{{ t: 0, y: y.slice(), h: hIndex(y) }}];
+
+  function deriv(t, s) {{
+    const [N, P, R, V, I, H, C, E] = s;
+    const onD = (t <= 90) ? 1.0 : 0.0;
+    const dtPost = t - 90;
+    const wd = (t > 90 && dtPost <= 60) ? Math.max(0, (dtPost/5)*Math.exp(1 - dtPost/5)) : 0.0;
+
+    let bN=0, bP=0, bR=0, bV=0, sI=0, sH=0, sC=0, rE=0;
+    if (t >= 180 && t <= 260) {{
+      const taper = (t > 246) ? (260 - t) / 14 : 1.0;
+      const lvl = ivInt * Math.max(0, taper);
+      activeIvs.forEach(id => {{
+        const sp = IV_SPECS[id];
+        bN += lvl*(sp.bN||0); bP += lvl*(sp.bP||0); bR += lvl*(sp.bR||0); bV += lvl*(sp.bV||0);
+        sI += lvl*(sp.sI||0); sH += lvl*(sp.sH||0); sC += lvl*(sp.sC||0);
+        if (sp.rE) {{
+          const gate = Math.max(0.25, Math.min(1.0, 1.15 - 0.55*(I+H+C)/3));
+          rE += lvl*sp.rE*gate;
+        }}
+      }});
+    }}
+
+    const hI = hill(I, 0.48, 2.5), hH = hill(H, 0.48, 2.5), hC = hill(C, 0.48, 2.5), hE = hill(E, 0.50, 2.5);
+    const hNdef = hill(1-N, 0.48, 2.5), hRdef = hill(1-R, 0.52, 2.2);
+
+    const dN = 0.060*(1-N) + bN*(1-N) - (onD*drug.suppress_N + g*sg.srd*(0.052*hI + 0.036*hE + 0.018*hH))*N;
+    const dP = 0.028*(0.5+0.5*N)*(1-P) + bP*(1-P) - (onD*drug.stress_P + g*sg.neu*(0.030*hI + 0.022*hNdef + 0.016*hE))*P;
+    const dR = 0.055*(1-R) + bR*(1-R) - (onD*drug.suppress_R + g*sg.rew*(0.048*hC + 0.036*hI + 0.028*hE))*R;
+    const dV = 0.035*(1-V) + bV*(1-V) - (onD*drug.stress_V + g*sg.vas*(0.030*hH + 0.018*hRdef + 0.014*hI + 0.012*hE))*V;
+    const dI = (onD*drug.induce_I + wd*drug.wd_I + g*sg.gut*(0.052*hI*(0.35+0.65*hNdef) + 0.046*hNdef + 0.028*hH + 0.030*hE))*(1-I) - (0.065*(0.55+0.45*N)+sI)*I;
+    const dH = (onD*drug.induce_H + wd*drug.wd_H + g*(0.054*hC + 0.044*hNdef + 0.030*hI + 0.028*hE))*(1-H) - (0.075*(0.55+0.45*N)+sH)*H;
+    const dC = (onD*drug.induce_C + wd*drug.wd_C + g*sg.htr*(0.044*hC*(0.4+0.6*hE) + 0.038*hE + 0.026*hH + 0.018*hRdef))*(1-C) - (0.055+sC)*C;
+    const load = 0.34*hI + 0.28*hC + 0.24*hNdef + 0.14*hH;
+    const dE = g*sg.epi*(0.042*load + 0.020*hE*load)*(1-E) - (0.022/Math.max(0.5, sg.epi) + rE)*E;
+    return [dN, dP, dR, dV, dI, dH, dC, dE];
+  }}
+
+  for (let t = 0; t < T; t++) {{
+    const k1 = deriv(t, y);
+    const y2 = y.map((v, i) => clamp(v + 0.5*k1[i]));
+    const k2 = deriv(t + 0.5, y2);
+    const y3 = y.map((v, i) => clamp(v + 0.5*k2[i]));
+    const k3 = deriv(t + 0.5, y3);
+    const y4 = y.map((v, i) => clamp(v + k3[i]));
+    const k4 = deriv(t + 1, y4);
+    y = y.map((v, i) => clamp(v + (k1[i] + 2*k2[i] + 2*k3[i] + k4[i])/6));
+    hist.push({{ t: t+1, y: y.slice(), h: hIndex(y) }});
+  }}
+
+  const canvas = document.getElementById("sandboxCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, pad = 38;
+  ctx.clearRect(0, 0, W, H);
+  const xOf = (t) => pad + (W - pad - 16) * (t / T);
+  const yOf = (v) => pad + (H - 2*pad) * (1 - v);
+
+  // Phase shading
+  const phases = [
+    {{ x0: 0, x1: 90, col: "rgba(251,113,133,0.08)", lbl: "On Drug (d0-90)" }},
+    {{ x0: 90, x1: 180, col: "rgba(251,191,36,0.06)", lbl: "Washout Lock-In (d90-180)" }},
+    {{ x0: 180, x1: 260, col: "rgba(56,189,248,0.09)", lbl: "Intervention (d180-260)" }},
+    {{ x0: 260, x1: 350, col: "rgba(52,211,153,0.06)", lbl: "Durability Check (d260-350)" }},
+  ];
+  phases.forEach(p => {{
+    ctx.fillStyle = p.col;
+    ctx.fillRect(xOf(p.x0), pad, xOf(p.x1) - xOf(p.x0), H - 2*pad);
+    ctx.fillStyle = "#8fa3c4"; ctx.font = "11px sans-serif";
+    ctx.fillText(p.lbl, xOf(p.x0) + 6, pad + 14);
+  }});
+
+  // Grid
+  ctx.strokeStyle = "#1e2c48"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {{
+    const yy = pad + (H - 2*pad)*(i/4);
+    ctx.beginPath(); ctx.moveTo(pad, yy); ctx.lineTo(W-16, yy); ctx.stroke();
+    ctx.fillStyle = "#7c91b5"; ctx.fillText((1-i*0.25).toFixed(2), 6, yy+4);
+  }}
+
+  const lines = [
+    {{ fn: d => d.y[0], col: "#38bdf8", w: 1.5 }},
+    {{ fn: d => d.y[1], col: "#60a5fa", w: 1.5 }},
+    {{ fn: d => d.y[2], col: "#a78bfa", w: 1.5 }},
+    {{ fn: d => d.y[4], col: "#fb7185", w: 1.6 }},
+    {{ fn: d => d.y[5], col: "#fbbf24", w: 1.6 }},
+    {{ fn: d => d.y[6], col: "#f97316", w: 1.6 }},
+    {{ fn: d => d.y[7], col: "#e879f9", w: 2.0 }},
+    {{ fn: d => d.h,    col: "#34d399", w: 3.0 }},
+  ];
+  lines.forEach(ln => {{
+    ctx.strokeStyle = ln.col; ctx.lineWidth = ln.w;
+    ctx.beginPath();
+    hist.forEach((d, idx) => {{
+      const x = xOf(d.t), yy = yOf(ln.fn(d));
+      if (idx === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }});
+    ctx.stroke();
+  }});
+
+  const d180 = hist[180], d260 = hist[260], d350 = hist[350];
+  const status = (d350.h >= 0.85 && d350.y[7] <= 0.25)
+    ? '<strong class="green">DURABLE REMISSION (Escaped Pathological Attractor)</strong>'
+    : (d260.h - d350.h > 0.08
+      ? '<strong class="amber">RELAPSED AFTER STOPPING (Did Not Cross Separatrix)</strong>'
+      : '<strong class="rose">LOCKED IN PERSISTENT ATTRACTOR</strong>');
+  document.getElementById("sandbox-summary").innerHTML =
+    `Day 180 (Post-Washout): <strong>${{d180.h.toFixed(3)}}</strong> → Day 260 (End-Tx): <strong>${{d260.h.toFixed(3)}}</strong> → Day 350 (+90d Zero-Tx): <strong>${{d350.h.toFixed(3)}}</strong> (E=${{d350.y[7].toFixed(2)}}) · ${{status}}`;
+}}
+
+document.getElementById("sel-subgroup").onchange = (e) => {{
+  document.getElementById("rng-gain").value = SUBGROUP_PARAMS[e.target.value].g;
+  runSandbox();
+}};
+document.getElementById("sel-drug").onchange = runSandbox;
+document.getElementById("rng-gain").oninput = runSandbox;
+document.getElementById("rng-int").oninput = runSandbox;
+document.getElementById("btn-clear-iv").onclick = () => {{ activeIvs.clear(); renderPills(); runSandbox(); }};
+document.getElementById("btn-apply-evolved").onclick = () => {{
+  activeIvs.clear();
+  best.protocol.steps.forEach(s => activeIvs.add(s.intervention_id));
+  renderPills(); runSandbox();
+}};
+
+renderPills();
+runSandbox();
+</script>
+</body>
+</html>
+"""
