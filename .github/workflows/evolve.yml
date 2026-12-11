@@ -100,15 +100,18 @@ jobs:
             --body-file outputs/novel_findings.md
 
       - name: Optional Webhook Notification (Discord / Slack / ntfy)
-        if: steps.novelty.outputs.has_novel == 'true' && secrets.NOTIFY_WEBHOOK_URL != ''
+        if: steps.novelty.outputs.has_novel == 'true'
         env:
           WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, sys, urllib.request
           from pathlib import Path
 
-          url = os.environ["WEBHOOK_URL"]
+          url = os.environ.get("WEBHOOK_URL", "").strip()
+          if not url:
+              print("No NOTIFY_WEBHOOK_URL secret configured; skipping webhook.")
+              sys.exit(0)
           body = Path("outputs/novel_findings.md").read_text(encoding="utf-8")[:1900]
           # Compatible with Discord ("content") and Slack ("text") JSON webhooks
           payload = json.dumps({"content": body, "text": body}).encode("utf-8")
