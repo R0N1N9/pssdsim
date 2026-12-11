@@ -45,10 +45,23 @@ def evolution_to_dict(
                 },
             }
 
-    # Export empirically parameterized trigger drug profiles for the live browser sandbox
+    # Export empirically parameterized trigger drug profiles + real ChEMBL pKi affinities
+    _chembl_map = {
+        "ssri_paroxetine": "paroxetine",
+        "ssri_sertraline": "sertraline",
+        "ssri_fluoxetine": "fluoxetine",
+        "finasteride": "finasteride",
+        "olanzapine": "olanzapine",
+        "quetiapine": "quetiapine",
+        "aripiprazole": "aripiprazole",
+        "mirtazapine": "mirtazapine",
+    }
+    _key_receptors = ("SLC6A4", "HTR2C", "DRD2", "HRH1", "ADRA2A", "ADRA2C", "SRD5A1", "SRD5A2", "HTR1A", "HTR2A")
     drug_profiles: Dict[str, Dict[str, Any]] = {}
     for key in TRIGGER_DRUGS:
         ex = make_trigger_drug(key)
+        raw_bind = snap.get("chembl_binding", {}).get(_chembl_map.get(key, key), {})
+        pki_subset = {r: raw_bind[r] for r in _key_receptors if r in raw_bind}
         drug_profiles[key] = {
             "name": ex.name,
             "drug_class": ex.drug_class,
@@ -62,6 +75,7 @@ def evolution_to_dict(
             "wd_H": ex.withdrawal_H_spike,
             "wd_C": ex.withdrawal_C_spike,
             "wd_I": ex.withdrawal_I_spike,
+            "chembl_pki": pki_subset,
         }
 
     synergy_data = (
@@ -496,6 +510,54 @@ def render_html_dashboard(result: EvolutionResult) -> str:
     </div>
     <div style="font-size:0.82rem;color:var(--muted);margin-bottom:4px;">Click to toggle target systems ON/OFF (active Days 180–260, then stopped for 90 days to test lasting recovery):</div>
     <div class="pill-grid" id="iv-pills"></div>
+
+    <div style="margin-top:14px;padding:12px;background:#0e1525;border:1px solid var(--border);border-radius:12px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--violet);">🧬 Genetic Mutations &amp; Vulnerability Toggles (AlphaGenome &amp; CellGemma Priors)</div>
+        <div style="font-size:0.78rem;color:var(--muted)">Toggle mutations ON/OFF to see how they shift whether the body can return to baseline</div>
+      </div>
+      <div class="pill-grid" id="mut-pills" style="margin-top:0;"></div>
+    </div>
+
+    <div style="margin-top:14px;padding:14px;background:#0c1220;border:1px solid rgba(56,189,248,0.3);border-radius:12px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="btn-play" style="padding:6px 12px;">⏸ Pause Live</button>
+          <button id="btn-replay" class="secondary" style="padding:6px 10px;">↺ Day 0</button>
+          <select id="sel-speed" style="padding:5px 8px;font-size:0.8rem;">
+            <option value="0.35">1× Speed</option>
+            <option value="0.9" selected>3× Speed</option>
+            <option value="2.2">8× Speed</option>
+          </select>
+          <span id="live-phase-badge" class="badge">Day 0 · Baseline</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:440px;">
+          <span style="font-size:0.78rem;color:var(--muted);white-space:nowrap;">Scrub Day:</span>
+          <input type="range" id="rng-day" min="0" max="350" step="1" value="0" style="flex:1;" />
+          <strong id="lbl-day" style="font-size:0.84rem;min-width:54px;text-align:right;">Day 0</strong>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--accent);margin-bottom:4px;">Live Brain–Gut–Nerve Circuit (Neurotransmitters, Inflammation &amp; Nerve Impulses)</div>
+          <canvas id="bioBrainCanvas" width="580" height="310" style="height:310px;"></canvas>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--violet);margin-bottom:4px;">Live Neuron Membrane, Drug-Receptor Docking (Real ChEMBL pKi) &amp; Chromatin Lock</div>
+          <canvas id="bioCellCanvas" width="580" height="310" style="height:310px;"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--green);">Degree of Return to Baseline (Live at Current Day vs. Final Day 350 Post-Stop)</div>
+          <div id="rtb-overall" style="font-size:0.84rem;font-weight:700;"></div>
+        </div>
+        <div id="rtb-bars" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;"></div>
+      </div>
+    </div>
+
     <div style="margin-top:14px;">
       <canvas id="sandboxCanvas" width="1180" height="300"></canvas>
       <div class="legend">
@@ -805,15 +867,113 @@ function hIndex(y) {{
   return clamp(0.60*func + 0.40*(1 - burd));
 }}
 
+const MUTATION_SPECS = [
+  {{ id: "htr2c_rs3813929", label: "HTR2C rs3813929 (-759 C/T)", sub: "AlphaGenome #2/31 (+5.4% brain expr)", key: "htr", mult: 1.40 }},
+  {{ id: "srd5a2_poise",    label: "SRD5A2 H3K27me3 Poise",       sub: "Polycomb brain/spinal lock",        key: "srd", mult: 1.38 }},
+  {{ id: "dpysl2_crmp2",    label: "DPYSL2 / Nav1.7 Sensitivity", sub: "CellGemma DRG nerve hit",           key: "neu", mult: 1.45 }},
+  {{ id: "arid4b_hdac",     label: "ARID4B Sin3-HDAC Stickiness", sub: "CellGemma chromatin lock",          key: "epi", mult: 1.32 }},
+  {{ id: "ppara_gut",       label: "PPARa Gut-Brain Reactivity",  sub: "Microbiota/butyrate vulnerability", key: "gut", mult: 1.35 }},
+];
+const activeMuts = new Set(["htr2c_rs3813929", "arid4b_hdac"]);
+
+function renderMutationPills() {{
+  const box = document.getElementById("mut-pills");
+  if (!box) return;
+  box.innerHTML = MUTATION_SPECS.map(m => `
+    <div class="pill ${{activeMuts.has(m.id) ? 'active' : ''}}" data-mut="${{m.id}}" style="${{activeMuts.has(m.id) ? 'border-color:var(--violet);background:rgba(167,139,250,0.18);color:#ede9fe;' : ''}}">
+      <strong>${{m.label}}</strong> <span style="opacity:0.75;font-size:0.72rem;">(${{m.sub}})</span>
+    </div>
+  `).join("");
+  box.querySelectorAll("[data-mut]").forEach(el => {{
+    el.onclick = () => {{
+      const id = el.dataset.mut;
+      if (activeMuts.has(id)) activeMuts.delete(id); else activeMuts.add(id);
+      renderMutationPills();
+      runSandbox();
+    }};
+  }});
+}}
+
+function effectiveSubgroupParams() {{
+  const base = SUBGROUP_PARAMS[document.getElementById("sel-subgroup").value];
+  const out = Object.assign({{}}, base);
+  MUTATION_SPECS.forEach(m => {{
+    if (activeMuts.has(m.id)) out[m.key] = Math.min(2.1, out[m.key] * m.mult);
+  }});
+  return out;
+}}
+
+let latestHist = [];
+let animDay = 0;
+let isPlaying = true;
+let animTick = 0;
+
+function drawSandboxTimeline(playheadDay) {{
+  const canvas = document.getElementById("sandboxCanvas");
+  if (!canvas || !latestHist.length) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, pad = 38, T = 350;
+  ctx.clearRect(0, 0, W, H);
+  const xOf = (t) => pad + (W - pad - 16) * (t / T);
+  const yOf = (v) => pad + (H - 2*pad) * (1 - v);
+
+  const phases = [
+    {{ x0: 0, x1: 90, col: "rgba(251,113,133,0.08)", lbl: "On Drug (d0-90)" }},
+    {{ x0: 90, x1: 180, col: "rgba(251,191,36,0.06)", lbl: "Washout Lock-In (d90-180)" }},
+    {{ x0: 180, x1: 260, col: "rgba(56,189,248,0.09)", lbl: "Intervention (d180-260)" }},
+    {{ x0: 260, x1: 350, col: "rgba(52,211,153,0.06)", lbl: "Durability Check (d260-350)" }},
+  ];
+  phases.forEach(p => {{
+    ctx.fillStyle = p.col;
+    ctx.fillRect(xOf(p.x0), pad, xOf(p.x1) - xOf(p.x0), H - 2*pad);
+    ctx.fillStyle = "#8fa3c4"; ctx.font = "11px sans-serif";
+    ctx.fillText(p.lbl, xOf(p.x0) + 6, pad + 14);
+  }});
+
+  ctx.strokeStyle = "#1e2c48"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {{
+    const yy = pad + (H - 2*pad)*(i/4);
+    ctx.beginPath(); ctx.moveTo(pad, yy); ctx.lineTo(W-16, yy); ctx.stroke();
+    ctx.fillStyle = "#7c91b5"; ctx.fillText((1-i*0.25).toFixed(2), 6, yy+4);
+  }}
+
+  const lines = [
+    {{ fn: d => d.y[0], col: "#38bdf8", w: 1.5 }},
+    {{ fn: d => d.y[1], col: "#60a5fa", w: 1.5 }},
+    {{ fn: d => d.y[2], col: "#a78bfa", w: 1.5 }},
+    {{ fn: d => d.y[4], col: "#fb7185", w: 1.6 }},
+    {{ fn: d => d.y[5], col: "#fbbf24", w: 1.6 }},
+    {{ fn: d => d.y[6], col: "#f97316", w: 1.6 }},
+    {{ fn: d => d.y[7], col: "#e879f9", w: 2.0 }},
+    {{ fn: d => d.h,    col: "#34d399", w: 3.0 }},
+  ];
+  lines.forEach(ln => {{
+    ctx.strokeStyle = ln.col; ctx.lineWidth = ln.w;
+    ctx.beginPath();
+    latestHist.forEach((d, idx) => {{
+      const x = xOf(d.t), yy = yOf(ln.fn(d));
+      if (idx === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }});
+    ctx.stroke();
+  }});
+
+  // Vertical live playhead synced with Brain & Cell animation
+  const px = xOf(Math.max(0, Math.min(T, playheadDay)));
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, H - pad); ctx.stroke();
+  ctx.setLineDash([]);
+}}
+
 function runSandbox() {{
   const drug = DRUGS[document.getElementById("sel-drug").value];
-  const sg = SUBGROUP_PARAMS[document.getElementById("sel-subgroup").value];
+  const sg = effectiveSubgroupParams();
   const g = parseFloat(document.getElementById("rng-gain").value);
   const ivInt = parseFloat(document.getElementById("rng-int").value);
   document.getElementById("lbl-gain").textContent = g.toFixed(2);
   document.getElementById("lbl-int").textContent = ivInt.toFixed(2);
 
-  // Simulate Days 0-90 (On-Drug), 90-180 (Untreated Washout), 180-260 (Intervention), 260-350 (Post-Tx Durability)
   const T = 350;
   let y = [1, 1, 1, 1, 0, 0, 0, 0];
   const hist = [{{ t: 0, y: y.slice(), h: hIndex(y) }}];
@@ -866,63 +1026,284 @@ function runSandbox() {{
     hist.push({{ t: t+1, y: y.slice(), h: hIndex(y) }});
   }}
 
-  const canvas = document.getElementById("sandboxCanvas");
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height, pad = 38;
-  ctx.clearRect(0, 0, W, H);
-  const xOf = (t) => pad + (W - pad - 16) * (t / T);
-  const yOf = (v) => pad + (H - 2*pad) * (1 - v);
-
-  // Phase shading
-  const phases = [
-    {{ x0: 0, x1: 90, col: "rgba(251,113,133,0.08)", lbl: "On Drug (d0-90)" }},
-    {{ x0: 90, x1: 180, col: "rgba(251,191,36,0.06)", lbl: "Washout Lock-In (d90-180)" }},
-    {{ x0: 180, x1: 260, col: "rgba(56,189,248,0.09)", lbl: "Intervention (d180-260)" }},
-    {{ x0: 260, x1: 350, col: "rgba(52,211,153,0.06)", lbl: "Durability Check (d260-350)" }},
-  ];
-  phases.forEach(p => {{
-    ctx.fillStyle = p.col;
-    ctx.fillRect(xOf(p.x0), pad, xOf(p.x1) - xOf(p.x0), H - 2*pad);
-    ctx.fillStyle = "#8fa3c4"; ctx.font = "11px sans-serif";
-    ctx.fillText(p.lbl, xOf(p.x0) + 6, pad + 14);
-  }});
-
-  // Grid
-  ctx.strokeStyle = "#1e2c48"; ctx.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {{
-    const yy = pad + (H - 2*pad)*(i/4);
-    ctx.beginPath(); ctx.moveTo(pad, yy); ctx.lineTo(W-16, yy); ctx.stroke();
-    ctx.fillStyle = "#7c91b5"; ctx.fillText((1-i*0.25).toFixed(2), 6, yy+4);
-  }}
-
-  const lines = [
-    {{ fn: d => d.y[0], col: "#38bdf8", w: 1.5 }},
-    {{ fn: d => d.y[1], col: "#60a5fa", w: 1.5 }},
-    {{ fn: d => d.y[2], col: "#a78bfa", w: 1.5 }},
-    {{ fn: d => d.y[4], col: "#fb7185", w: 1.6 }},
-    {{ fn: d => d.y[5], col: "#fbbf24", w: 1.6 }},
-    {{ fn: d => d.y[6], col: "#f97316", w: 1.6 }},
-    {{ fn: d => d.y[7], col: "#e879f9", w: 2.0 }},
-    {{ fn: d => d.h,    col: "#34d399", w: 3.0 }},
-  ];
-  lines.forEach(ln => {{
-    ctx.strokeStyle = ln.col; ctx.lineWidth = ln.w;
-    ctx.beginPath();
-    hist.forEach((d, idx) => {{
-      const x = xOf(d.t), yy = yOf(ln.fn(d));
-      if (idx === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
-    }});
-    ctx.stroke();
-  }});
+  latestHist = hist;
+  drawSandboxTimeline(animDay);
 
   const d180 = hist[180], d260 = hist[260], d350 = hist[350];
   const status = (d350.h >= 0.85 && d350.y[7] <= 0.25)
-    ? '<strong class="green">DURABLE REMISSION (Escaped Pathological Attractor)</strong>'
+    ? '<strong class="green">DURABLE REMISSION (Returned to Baseline &amp; Stayed Unlocked)</strong>'
     : (d260.h - d350.h > 0.08
-      ? '<strong class="amber">RELAPSED AFTER STOPPING (Did Not Cross Separatrix)</strong>'
+      ? '<strong class="amber">RELAPSED AFTER STOPPING (Did Not Cross Tipping Point)</strong>'
       : '<strong class="rose">LOCKED IN PERSISTENT ATTRACTOR</strong>');
   document.getElementById("sandbox-summary").innerHTML =
-    `Day 180 (Post-Washout): <strong>${{d180.h.toFixed(3)}}</strong> → Day 260 (End-Tx): <strong>${{d260.h.toFixed(3)}}</strong> → Day 350 (+90d Zero-Tx): <strong>${{d350.h.toFixed(3)}}</strong> (E=${{d350.y[7].toFixed(2)}}) · ${{status}}`;
+    `Day 180 (Post-Washout): <strong>${{(d180.h*100).toFixed(0)}}%</strong> → Day 260 (End-Tx): <strong>${{(d260.h*100).toFixed(0)}}%</strong> → Day 350 (+90d Zero-Tx): <strong>${{(d350.h*100).toFixed(0)}}% return to baseline</strong> (Chromatin lock E=${{(d350.y[7]*100).toFixed(0)}}%) · ${{status}}`;
+
+  renderBioFrame(Math.round(animDay));
+}}
+
+// --- Live 60fps Brain–Gut–Nerve & Neuron–Receptor–Chromatin Visualizer ---
+function drawParticlesAlong(ctx, x1, y1, x2, y2, count, speed, color, phase, radius) {{
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {{
+    const u = ((phase * speed + i / Math.max(1, count)) % 1 + 1) % 1;
+    const x = x1 + (x2 - x1) * u;
+    const y = y1 + (y2 - y1) * u;
+    ctx.beginPath();
+    ctx.arc(x, y, radius || 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }}
+}}
+
+function renderBioFrame(dayIdx) {{
+  if (!latestHist.length) return;
+  const idx = Math.max(0, Math.min(350, dayIdx));
+  const snap = latestHist[idx];
+  const finalSnap = latestHist[350];
+  const [N, P, R, V, I, H, C, E] = snap.y;
+  const drugKey = document.getElementById("sel-drug").value;
+  const drug = DRUGS[drugKey];
+  const pki = drug.chembl_pki || {{}};
+  const onDrug = idx <= 90;
+  const inTx = idx >= 180 && idx <= 260 && activeIvs.size > 0;
+  const phaseLabel = idx <= 90
+    ? `Day ${{idx}} · On ${{drug.name.split(" (")[0]}} (Drug Docking)`
+    : (idx <= 180 ? `Day ${{idx}} · Washout (Checking Lock-In)`
+      : (idx <= 260 ? `Day ${{idx}} · Timed Intervention Active`
+        : `Day ${{idx}} · Post-Stop Return-to-Baseline Check`));
+  document.getElementById("live-phase-badge").textContent = phaseLabel;
+  document.getElementById("lbl-day").textContent = `Day ${{idx}}`;
+  document.getElementById("rng-day").value = idx;
+
+  const tSec = animTick * 0.025;
+
+  // === PANEL A: BRAIN–GUT–NERVE CIRCUIT ===
+  const bc = document.getElementById("bioBrainCanvas");
+  if (bc) {{
+    const ctx = bc.getContext("2d");
+    const W = bc.width, Ht = bc.height;
+    ctx.clearRect(0, 0, W, Ht);
+
+    // Subtle brain silhouette outline
+    ctx.strokeStyle = "rgba(56,189,248,0.18)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(290, 92, 165, 76, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Connecting pathways
+    const paths = [
+      {{ x1: 185, y1: 105, x2: 395, y2: 105, col: "#a78bfa", n: Math.max(1, Math.round(R * 6)), sp: 0.4 + R * 0.8 }}, // Dopamine reward
+      {{ x1: 185, y1: 118, x2: 395, y2: 118, col: "#f97316", n: Math.round(C * 6), sp: 0.6 + C * 1.1 }},             // 5-HT2C brake
+      {{ x1: 165, y1: 245, x2: 205, y2: 135, col: "#fb7185", n: Math.round(I * 7), sp: 0.45 + I * 0.9 }},            // Gut->Brain inflammation
+      {{ x1: 395, y1: 130, x2: 415, y2: 245, col: "#fbbf24", n: Math.round(H * 7), sp: 0.6 + H * 1.3 }},             // Sympathetic hyperarousal
+      {{ x1: 400, y1: 245, x2: 375, y2: 130, col: "#60a5fa", n: Math.max(1, Math.round(P * 6)), sp: 0.35 + P * 0.9 }}, // Sensory afferent
+    ];
+    paths.forEach(p => {{
+      ctx.strokeStyle = "rgba(143,163,196,0.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2); ctx.stroke();
+      if (p.n > 0) drawParticlesAlong(ctx, p.x1, p.y1, p.x2, p.y2, p.n, p.sp, p.col, tSec, 3.3);
+    }});
+
+    // Helper for pulsing organ/region node
+    function drawRegion(x, y, r, title, sub, score, col, pulseAmp) {{
+      const pr = r + Math.sin(tSec * (2 + pulseAmp * 6)) * (2 + pulseAmp * 4);
+      const grad = ctx.createRadialGradient(x, y, 4, x, y, pr + 10);
+      grad.addColorStop(0, col);
+      grad.addColorStop(1, "rgba(11,16,27,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x, y, pr + 10, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#111a2e";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#e6edf7"; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(title, x, y - 4);
+      ctx.fillStyle = col; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(`${{Math.round(score * 100)}}%`, x, y + 12);
+      ctx.fillStyle = "#8fa3c4"; ctx.font = "10px sans-serif";
+      ctx.fillText(sub, x, y + r + 14);
+      ctx.textAlign = "left";
+    }}
+
+    drawRegion(190, 96, 36, "Hypothalamus", `Steroids N:${{Math.round(N*100)}}% · 5-HT2C:${{Math.round(C*100)}}%`, N, N > 0.7 ? "#34d399" : "#38bdf8", C);
+    drawRegion(390, 96, 36, "Reward / NAc", `Dopamine R:${{Math.round(R*100)}}% · Stress H:${{Math.round(H*100)}}%`, R, H > 0.5 ? "#fbbf24" : "#a78bfa", H);
+    drawRegion(160, 245, 34, "Gut-Brain Axis", `Inflammation I:${{Math.round(I*100)}}%`, 1 - I, I > 0.45 ? "#fb7185" : "#34d399", I);
+    drawRegion(415, 245, 34, "DRG & Tissue", `Nerves P:${{Math.round(P*100)}}% · Flow V:${{Math.round(V*100)}}%`, (P + V) / 2, P > 0.7 ? "#34d399" : "#60a5fa", 1 - P);
+
+    // Status pill inside canvas
+    ctx.fillStyle = onDrug ? "rgba(251,113,133,0.22)" : (inTx ? "rgba(52,211,153,0.22)" : "rgba(56,189,248,0.14)");
+    ctx.fillRect(10, 8, 225, 22);
+    ctx.fillStyle = onDrug ? "#fda4af" : (inTx ? "#6ee7b7" : "#bae6fd");
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(onDrug ? "● DRUG ACTIVE IN CIRCUITS" : (inTx ? "● MULTI-AXIS INTERVENTION" : "● DRUG-FREE (TESTING BASELINE)"), 18, 23);
+  }}
+
+  // === PANEL B: NEURON MEMBRANE, REAL ChEMBL RECEPTOR DOCKING & CHROMATIN NUCLEUS ===
+  const cc = document.getElementById("bioCellCanvas");
+  if (cc) {{
+    const ctx = cc.getContext("2d");
+    const W = cc.width, Ht = cc.height;
+    ctx.clearRect(0, 0, W, Ht);
+
+    // Cell membrane arc (top half = extracellular / synapse, bottom half = inside neuron)
+    ctx.fillStyle = "rgba(30,44,72,0.45)";
+    ctx.fillRect(0, 118, W, Ht - 118);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 118); ctx.lineTo(W, 118); ctx.stroke();
+    ctx.fillStyle = "#8fa3c4"; ctx.font = "10.5px sans-serif";
+    ctx.fillText("SYNAPSE / EXTRACELLULAR SPACE (Neurotransmitters & Drug Ligands)", 12, 16);
+    ctx.fillText("INSIDE NEURON (Signaling & Nucleus / DNA Chromatin)", 12, 136);
+
+    // 6 Membrane Receptors with REAL ChEMBL pKi values for selected drug
+    const receptors = [
+      {{ sym: "SLC6A4", lbl: "SERT",    x: 60,  pki: pki.SLC6A4 || 0, col: "#38bdf8" }},
+      {{ sym: "HTR2C",  lbl: "5-HT2C",  x: 152, pki: pki.HTR2C  || 0, col: "#f97316" }},
+      {{ sym: "DRD2",   lbl: "DRD2",    x: 244, pki: pki.DRD2   || 0, col: "#a78bfa" }},
+      {{ sym: "HRH1",   lbl: "H1/ADRA2",x: 336, pki: Math.max(pki.HRH1||0, pki.ADRA2A||0, pki.ADRA2C||0), col: "#fbbf24" }},
+      {{ sym: "SRD5A2", lbl: "SRD5A2",  x: 428, pki: Math.max(pki.SRD5A2||0, pki.SRD5A1||0), col: "#34d399" }},
+      {{ sym: "SCN9A",  lbl: "Nav1.7",  x: 520, pki: 0, col: "#60a5fa", isNav: true }},
+    ];
+
+    receptors.forEach((rc, i) => {{
+      const bound = onDrug && rc.pki >= 6.0;
+      const rebound = !onDrug && ((rc.sym === "HTR2C" && C > 0.35) || (rc.sym === "HRH1" && H > 0.35));
+      // Receptor pocket on membrane
+      ctx.fillStyle = bound ? "rgba(251,113,133,0.35)" : (rebound ? "rgba(249,115,22,0.32)" : "rgba(56,189,248,0.16)");
+      ctx.strokeStyle = bound ? "#fb7185" : (rebound ? "#f97316" : rc.col);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(rc.x - 28, 96, 56, 40, 8);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#e6edf7"; ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(rc.lbl, rc.x, 114);
+      ctx.fillStyle = bound ? "#fda4af" : "#94a3b8"; ctx.font = "9.5px sans-serif";
+      const subTxt = rc.isNav ? `CRMP2:${{Math.round(P*100)}}%` : (rc.pki > 0 ? `pKi ${{rc.pki.toFixed(1)}}` : "indirect");
+      ctx.fillText(subTxt, rc.x, 129);
+
+      // Animated docking drug ligand above strongly bound receptors during Days 0-90
+      if (bound) {{
+        const dy = 52 + Math.sin(tSec * 4 + i) * 6;
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath(); ctx.arc(rc.x, dy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0b101b"; ctx.font = "bold 8px sans-serif";
+        ctx.fillText("RX", rc.x, dy + 3);
+        ctx.strokeStyle = "rgba(251,113,133,0.6)"; ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.moveTo(rc.x, dy + 9); ctx.lineTo(rc.x, 94); ctx.stroke();
+        ctx.setLineDash([]);
+      }} else if (rebound) {{
+        // Flashing rebound aura after withdrawal
+        const a = 0.25 + 0.35 * Math.abs(Math.sin(tSec * 5 + i));
+        ctx.fillStyle = `rgba(249,115,22,${{a.toFixed(2)}})`;
+        ctx.beginPath(); ctx.arc(rc.x, 72, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fed7aa"; ctx.font = "bold 9px sans-serif";
+        ctx.fillText("REBOUND", rc.x, 54);
+      }} else {{
+        // Floating normal neurotransmitter dots
+        const ny = 42 + ((tSec * 22 + i * 19) % 42);
+        ctx.fillStyle = rc.col;
+        ctx.beginPath(); ctx.arc(rc.x + Math.sin(tSec * 2 + i) * 10, ny, 3.2, 0, Math.PI * 2); ctx.fill();
+      }}
+      ctx.textAlign = "left";
+    }});
+
+    // === CELL NUCLEUS & EPIGENETIC CHROMATIN LOCK (E) ===
+    const nx = 290, ny = 228, nrx = 235, nry = 64;
+    const lockCol = E > 0.40 ? "#e879f9" : (E > 0.20 ? "#fbbf24" : "#34d399");
+    ctx.fillStyle = E > 0.40 ? "rgba(232,121,249,0.10)" : "rgba(52,211,153,0.08)";
+    ctx.strokeStyle = lockCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(nx, ny, nrx, nry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Animated DNA / Chromatin wave: tightly coiled when E is high, open & relaxed when E is low
+    const freq = 0.03 + E * 0.11;
+    const amp = 10 + E * 16;
+    ctx.strokeStyle = lockCol;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let x = nx - 180; x <= nx + 180; x += 4) {{
+      const yOff = Math.sin((x - nx) * freq + tSec * (1.2 - 0.7 * E)) * amp;
+      if (x === nx - 180) ctx.moveTo(x, ny + yOff); else ctx.lineTo(x, ny + yOff);
+    }}
+    ctx.stroke();
+
+    ctx.fillStyle = "#e6edf7"; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+    const chromStatus = E > 0.40 ? "CHROMATIN LOCKED SHUT (SRD5A2 H3K27me3 / ARID4B)" : (E > 0.20 ? "CHROMATIN PARTIALLY UNLOCKING" : "CHROMATIN OPEN — BASELINE GENE EXPRESSION");
+    ctx.fillText(chromStatus, nx, ny - 36);
+    ctx.fillStyle = lockCol; ctx.font = "bold 11px sans-serif";
+    ctx.fillText(`Epigenetic Lock E = ${{Math.round(E * 100)}}%  ·  Active Mutations: ${{activeMuts.size}}/5`, nx, ny + 48);
+    ctx.textAlign = "left";
+  }}
+
+  // === RETURN-TO-BASELINE METERS ===
+  const rtbDomains = [
+    {{ lbl: "Brain Steroids (N)",        now: N,     fin: finalSnap.y[0], col: "#38bdf8" }},
+    {{ lbl: "Nerve Sensation (P)",       now: P,     fin: finalSnap.y[1], col: "#60a5fa" }},
+    {{ lbl: "Pleasure / Dopamine (R)",   now: R,     fin: finalSnap.y[2], col: "#a78bfa" }},
+    {{ lbl: "Vascular / Tissue (V)",     now: V,     fin: finalSnap.y[3], col: "#34d399" }},
+    {{ lbl: "Inflammation Cleared (I)",  now: 1 - I, fin: 1 - finalSnap.y[4], col: "#fb7185" }},
+    {{ lbl: "Calm / Sleep Wiring (H)",   now: 1 - H, fin: 1 - finalSnap.y[5], col: "#fbbf24" }},
+    {{ lbl: "5-HT2C Normalized (C)",     now: 1 - C, fin: 1 - finalSnap.y[6], col: "#f97316" }},
+    {{ lbl: "Chromatin Unlocked (E)",    now: 1 - E, fin: 1 - finalSnap.y[7], col: "#e879f9" }},
+  ];
+  const rtbOverall = document.getElementById("rtb-overall");
+  if (rtbOverall) {{
+    const pctNow = Math.round(snap.h * 100);
+    const pctFin = Math.round(finalSnap.h * 100);
+    rtbOverall.innerHTML = `Now: <span class="${{pctNow>=85?'green':(pctNow>=55?'amber':'rose')}}">${{pctNow}}%</span> · Final +90d Post-Stop: <span class="${{pctFin>=85?'green':(pctFin>=55?'amber':'rose')}}">${{pctFin}}%</span>`;
+  }}
+  const rtbBox = document.getElementById("rtb-bars");
+  if (rtbBox) {{
+    rtbBox.innerHTML = rtbDomains.map(d => {{
+      const pNow = Math.round(d.now * 100);
+      const pFin = Math.round(d.fin * 100);
+      return `
+        <div style="background:#111a2e;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:0.76rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="color:#cbd5e1">${{d.lbl}}</span>
+            <span><strong style="color:${{d.col}}">${{pNow}}%</strong> <span style="color:var(--muted)">(final ${{pFin}}%)</span></span>
+          </div>
+          <div style="height:6px;background:#090e1a;border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:${{pNow}}%;background:${{d.col}};border-radius:4px;"></div>
+          </div>
+        </div>
+      `;
+    }}).join("");
+  }}
+  drawSandboxTimeline(idx);
+}}
+
+document.getElementById("btn-play").onclick = () => {{
+  isPlaying = !isPlaying;
+  document.getElementById("btn-play").textContent = isPlaying ? "⏸ Pause Live" : "▶ Play Live";
+}};
+document.getElementById("btn-replay").onclick = () => {{
+  animDay = 0; isPlaying = true;
+  document.getElementById("btn-play").textContent = "⏸ Pause Live";
+  renderBioFrame(0);
+}};
+document.getElementById("rng-day").oninput = (e) => {{
+  isPlaying = false;
+  document.getElementById("btn-play").textContent = "▶ Play Live";
+  animDay = parseFloat(e.target.value);
+  renderBioFrame(Math.round(animDay));
+}};
+
+function liveLoop() {{
+  animTick++;
+  if (isPlaying && latestHist.length) {{
+    const spd = parseFloat(document.getElementById("sel-speed").value || "0.9");
+    animDay += spd;
+    if (animDay > 350) animDay = 0;
+  }}
+  if (animTick % 2 === 0 && latestHist.length) {{
+    renderBioFrame(Math.round(animDay));
+  }}
+  requestAnimationFrame(liveLoop);
 }}
 
 document.getElementById("sel-subgroup").onchange = (e) => {{
@@ -1096,7 +1477,7 @@ document.getElementById("btn-live-evolve").onclick = () => {{
   btn.textContent = "⏳ Evolving...";
   setTimeout(() => {{
     const drug = DRUGS[document.getElementById("sel-drug").value];
-    const sg = SUBGROUP_PARAMS[document.getElementById("sel-subgroup").value];
+    const sg = effectiveSubgroupParams();
     const g = parseFloat(document.getElementById("rng-gain").value);
     const ivInt = parseFloat(document.getElementById("rng-int").value);
     const allIds = Object.keys(IV_SPECS);
@@ -1174,9 +1555,11 @@ document.getElementById("btn-live-evolve").onclick = () => {{
 
 renderSubgroupMatcher();
 renderSynergyHeatmap();
+renderMutationPills();
 renderPills();
 applyMode();
 runSandbox();
+requestAnimationFrame(liveLoop);
 </script>
 </body>
 </html>
