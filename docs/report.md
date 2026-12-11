@@ -1,64 +1,99 @@
-# pssdsim — Self-Evolving Research Simulator Report
+# pssdsim report
 
-> **Important Note:** `pssdsim` is an open-source **computer simulation of research hypotheses** grounded in [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas). It is **not medical advice** and does not prove that any drug or supplement is safe or effective in humans. Its goal is to help patients and researchers see *why* symptoms might stay stuck and *which combinations* are worth studying in real lab and clinical trials.
+> A model of one hypothesis about why symptoms can persist after a drug is stopped. It is not evidence about people and nothing here is treatment advice. No constant in the model is measured; results are reported across many perturbed versions of it.
 
-## In Plain English: What Did the Simulator Find?
+Data: [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas) @ `39038f41ab`. Generated 2026-12-11.
 
-**The 'Stuck Switch' Idea:** Normally, when you stop a medication, your body rolls back to its normal healthy state. This simulator models the hypothesis that in PSSD and related post-drug syndromes, several body systems (brain steroids, gut/brain inflammation, sleep/stress wiring, serotonin receptors, and slow cellular 'memory') push on each other in a self-reinforcing loop—locking the body in a second 'stuck' state even after the medication is completely gone.
+## 1. How common would getting stuck be?
 
-In this computer simulation, untreated virtual patients stay stuck around `0.30` on a 0–1 health scale (`1.00` = normal baseline) even months after stopping the drug. Testing any single target alone only gave a brief lift before virtual patients slid back to `0.30` after stopping. By contrast, the self-evolving search found a **4-part timed strategy** combining calming gut and brain inflammation via the gut-brain axis (such as butyrate/PPAR-alpha), helping reset the slow cellular 'memory' (epigenetic lock) that keeps symptoms stuck, restoring calming brain steroids (like allopregnanolone) that quiet stress and inflammation, and quieting overactive 5-HT2C serotonin receptors that can blunt pleasure and deep sleep. In the simulation, this broke the stuck feedback loop so **`100%`** of virtual patients stayed recovered (average health **`1.00`**) even 90 days after everything was stopped.
+One number is fitted: the population's typical feedback gain (median `0.4231`), chosen so the average SSRI leaves 0.46% of virtual people stuck after 180 days (Ben-Sheetrit et al. 2023; one retrospective estimate, true incidence unknown). Each drug's push comes only from its ChEMBL receptor binding.
 
-## 1. Empirical Grounding (`R0N1N9/pssdatlas`)
-- **Synced Atlas Commit:** `39038f41ab`
-- **ChEMBL Receptor Binding Profiles:** `28` drugs (`pKi` across `SLC6A4`, `SRD5A1/2`, `DRD2`, `HTR2C`, `HRH1`, `ADRA2A/C`)
-- **Open Targets Druggability Map:** `41` targets
-- **Co-Prescription-Cleaned FAERS Background:** `17,424,886` clean reports (`2026-12-10`)
-- **CellGemma Cross-Class Negative-Control-Free Hits:** `10` genes (`+DPYSL2/CRMP2`, `-ARID4B`, `-WDR1`, `-SF3B4`, `+SAPCD2`, `+CGNL1`, `-PLEKHH2`, `-BMERB1`, `+MAP1A`, `+SLC2A1`)
-- **AlphaGenome Priors:** `HTR2C rs3813929` (#2/31, 96.7th pct, `+0.0538` LFC) & `SRD5A2` Polycomb `H3K27me3` poise (`1906.0` brain / `1694.0` spinal cord)
-
-## 2. Run Summary
-- **Generations:** 12 (population size 24)
-- **Benchmark cohort:** 12 virtual patients across 4 endophenotypes
-- **Co-evolutionary stress-test cohort:** grew to 19 virtual patients
-- **Evaluation horizon:** 120 days treatment + 90 days zero-treatment durability washout
-
-## 3. Best Evolved Multi-Phase Protocol
-- **Mean Baseline Health (post-drug lock-in):** `0.303`
-- **Mean End-of-Treatment Health (Day 120):** `0.985`
-- **Mean Durable Health (Day 210, 90d post-stop):** `0.999`
-- **Durable Remission Rate:** `100.0%` (mean relapse drop: `0.000`)
-- **Protocol Burden / Complexity Score:** `2.131` (4 steps)
-
-| Pathway / Intervention | Axis | Atlas Targets | Window (Days) | Intensity | Taper | Open Targets (Marketed / Clinical) |
-|---|---|---|---|---|---|---|
-| Gut-Brain PPARa / Butyrate / Microbiota (H5) | H5 | `PPARA, IL1B, TNF, ZO-1` | Day 0–90 (90d) | 0.79 | 0d | 0 marketed / 0 clinical |
-| Chromatin / Synaptic Plasticity Reset Window | Epigenetic | `ARID4B, SRD5A2, TENM4, RUNX1T1, JADE2, NR2C2` | Day 15–80 (65d) | 1.00 | 20d | 3 marketed / 3 clinical |
-| Neurosteroid / Allopregnanolone Axis (H1) | H1 | `TSPO, AKR1C2, SRD5A1, SRD5A2, GABRA2` | Day 30–115 (85d) | 0.75 | 14d | 5 marketed / 8 clinical |
-| Selective 5-HT2C Rebound Antagonism (H6a) | H6a | `HTR2C` | Day 35–95 (60d) | 0.82 | 26d | 15 marketed / 44 clinical |
-
-## 4. Subgroup Breakdown (Best Evolved Protocol)
-| Subgroup | Mean Durable Health | Durable Remission Rate |
+| Drug | Class | Predicted share stuck |
 |---|---|---|
-| Neurosteroid-Gut Axis (H1+H5) | `0.999` | `100.0%` |
-| Peripheral Small-Fibre (H2) | `0.999` | `100.0%` |
-| Autonomic / 5-HT2C Rebound (H6+H6a) | `0.999` | `100.0%` |
-| Mixed Multi-Axis Lock-In (H1-H6) | `0.999` | `100.0%` |
+| clomipramine | Tricyclic | 3.44% |
+| finasteride | 5-alpha-reductase inhibitor | 3.32% |
+| amitriptyline | Tricyclic | 1.82% |
+| sertraline | SSRI | 1.41% |
+| paroxetine | SSRI | 0.88% |
+| fluoxetine | SSRI | 0.30% |
+| ziprasidone | Antipsychotic | 0.27% |
+| citalopram | SSRI | 0.14% |
+| duloxetine | SNRI | 0.05% |
+| vortioxetine | SSRI | 0.04% |
+| escitalopram | SSRI | 0.03% |
+| olanzapine | Antipsychotic | 0.02% |
+| aripiprazole | Antipsychotic | 0.01% |
+| paliperidone | Antipsychotic | 0.01% |
+| clozapine | Antipsychotic | 0.01% |
+| risperidone | Antipsychotic | 0.01% |
+| trazodone | Other antidepressant | 0.00% |
+| desvenlafaxine | SNRI | 0.00% |
+| mirtazapine | Other antidepressant | 0.00% |
+| venlafaxine | SNRI | 0.00% |
+| haloperidol | Antipsychotic | 0.00% |
+| fluvoxamine | SSRI | 0.00% |
+| lurasidone | Antipsychotic | 0.00% |
+| amisulpride | Antipsychotic | 0.00% |
+| quetiapine | Antipsychotic | 0.00% |
+| bupropion | Other antidepressant | not covered (binds no mapped receptor) |
+| dutasteride | 5-alpha-reductase inhibitor | not covered (binds no mapped receptor) |
+| isotretinoin | Retinoid | not covered (binds no mapped receptor) |
 
-## 5. Benchmark: Single-Target Monotherapies (Same Cohort)
-| Monotherapy | End-of-Tx Health | Durable Health (+90d) | Relapse Drop | Remission Rate |
+## 2. Reality check against FAERS (held out)
+
+FAERS genital-numbness reporting ratios were not used to build the model. Across the 6 drugs with both receptor data and a FAERS ratio, the rank correlation between predicted risk and the FAERS ratio is **-0.03**.
+
+The model's drug ranking does not match FAERS. With so few drugs this cannot confirm a model, but it can fail one, and here it does.
+
+| Drug | FAERS cases | FAERS ratio (ROR) | Predicted share stuck |
+|---|---|---|---|
+| mirtazapine | 23 | 25.8 | 0.000% |
+| aripiprazole | 14 | 9.9 | 0.012% |
+| olanzapine | 5 | 3.9 | 0.023% |
+| quetiapine | 7 | 3.4 | 0.000% |
+| risperidone | 2 | 1.2 | 0.005% |
+| bupropion | 10 | 6.2 | 0.000% |
+| lamotrigine | 0 | - | no receptor data |
+| lithium | 2 | 4.1 | no receptor data |
+| buspirone | 0 | - | no receptor data |
+| metformin | 6 | 1.0 | no receptor data |
+| atorvastatin | 2 | 0.6 | no receptor data |
+| omeprazole | 9 | 1.6 | no receptor data |
+| amoxicillin | 1 | 0.7 | no receptor data |
+
+Rank correlation under other assumed drug-push scales: 0.25: +0.03, 0.3: -0.03, 0.35: -0.03, 0.45: -0.03, 0.6: -0.03.
+
+## 3. What gets a stuck virtual patient unstuck?
+
+Every combination of the 8 targets was tried on 400 stuck virtual patients across 100 versions of the model (every constant varied by about ±34%). In 0 versions no stuck state existed at all. Lasting recovery means still well 90 days after a 120-day treatment ends.
+
+| Targets at once | Best combination | Lasting recovery (best) | Typical | Worst |
 |---|---|---|---|---|
-| Chromatin / Synaptic Plasticity Reset Window | `0.399` | `0.304` | `0.095` | `0.0%` |
-| Gut-Brain PPARa / Butyrate / Microbiota (H5) | `0.414` | `0.303` | `0.111` | `0.0%` |
-| Neurosteroid / Allopregnanolone Axis (H1) | `0.398` | `0.303` | `0.095` | `0.0%` |
-| Selective 5-HT2C Rebound Antagonism (H6a) | `0.360` | `0.303` | `0.056` | `0.0%` |
-| Mesolimbic Reward / Dopaminergic-Melanocortin (H3) | `0.340` | `0.303` | `0.037` | `0.0%` |
-| Peripheral Neuromodulation / Small-Fibre Trophic (H2) | `0.358` | `0.303` | `0.055` | `0.0%` |
-| Sleep Architecture & Parasympathetic Reset (H6) | `0.351` | `0.303` | `0.048` | `0.0%` |
-| Vascular / End-Organ Oxygenation Rehab (H4) | `0.343` | `0.303` | `0.040` | `0.0%` |
+| 1 | Restore calming brain steroids | 18% | 3% | 0% |
+| 2 | Restore calming brain steroids + Loosen slow cellular memory | 67% | 18% | 0% |
+| 3 | Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Loosen slow cellular memory | 92% | 37% | 0% |
+| 4 | Calm gut and brain inflammation + Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Loosen slow cellular memory | 98% | 67% | 8% |
+| 5 | Calm gut and brain inflammation + Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Settle sleep and the stress response + Loosen slow cellular memory | 100% | 86% | 22% |
+| 6 | Calm gut and brain inflammation + Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Settle sleep and the stress response + Loosen slow cellular memory + Support pleasure and drive circuits | 100% | 94% | 51% |
+| 7 | Calm gut and brain inflammation + Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Settle sleep and the stress response + Loosen slow cellular memory + Support pleasure and drive circuits + Support blood flow and tissue | 100% | 99% | 94% |
+| 8 | Calm gut and brain inflammation + Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Settle sleep and the stress response + Loosen slow cellular memory + Support pleasure and drive circuits + Support sensory nerves + Support blood flow and tissue | 100% | 100% | 100% |
 
-## 6. Pareto Front (Durable Health vs. Protocol Burden)
-| # | Steps | Burden | Durable Health | Remission Rate | Pathways |
-|---|---|---|---|---|---|
-| 1 | 4 | `2.131` | `0.999` | `100.0%` | H6a, H5, Epigenetic, H1 |
-| 2 | 5 | `2.359` | `0.999` | `100.0%` | H5, H6a, Epigenetic, H1, H2 |
-| 3 | 5 | `2.405` | `1.000` | `100.0%` | H6a, H5, Epigenetic, H1, H2 |
+Average gain in lasting recovery from adding each target to a combination:
+
+- Restore calming brain steroids (Neurosteroid / allopregnanolone axis (H1)): +31 points
+- Loosen slow cellular memory (Chromatin / synaptic plasticity reset): +30 points
+- Calm gut and brain inflammation (Gut-brain PPAR-alpha / butyrate axis (H5)): +30 points
+- Quiet overactive serotonin 2C receptors (Selective 5-HT2C antagonism (H6a)): +22 points
+- Support pleasure and drive circuits (Mesolimbic dopamine / melanocortin (H3)): +11 points
+- Settle sleep and the stress response (Sleep architecture / parasympathetic reset (H6)): +11 points
+- Support sensory nerves (Peripheral neuromodulation / small-fibre trophic (H2)): +0 points
+- Support blood flow and tissue (Vascular / end-organ oxygenation (H4)): +0 points
+
+Order of treatment: starting Calm gut and brain inflammation + Restore calming brain steroids + Quiet overactive serotonin 2C receptors + Loosen slow cellular memory all together gave lasting recovery in 98% of cases; staggering them gave 98%.
+
+## What this does and does not show
+
+- These results describe the model. Whether the model describes people is untested.
+- The treatment targets are abstract pushes on a model variable, not drugs or doses.
+- In the model, where a person ends up depends on the person, not on which drug tipped them. If symptom profiles in real patients differ systematically by trigger drug, that counts against it.
+- Assumed drug-push scales tested: 0.25, 0.3, 0.35, 0.45, 0.6.
