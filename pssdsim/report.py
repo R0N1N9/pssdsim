@@ -351,16 +351,19 @@ def render_html_dashboard(result: EvolutionResult) -> str:
   <header>
     <div>
       <h1>pssdsim — Self-Evolving Mechanistic Attractor Simulator</h1>
-      <div class="subtitle">8-Axis Coupled Dynamical System (H1–H6 + Epigenetic Lock) grounded in <strong>R0N1N9/pssdatlas</strong></div>
+      <div class="subtitle" id="hdr-subtitle">Computer simulation exploring why post-drug symptoms can stay stuck — grounded in <strong>R0N1N9/pssdatlas</strong></div>
     </div>
-    <span class="badge">In-Silico Hypothesis Generator</span>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button id="btn-mode-toggle" class="secondary" style="border-color:var(--accent);color:var(--accent);">Mode: Plain English (Switch to Scientific)</button>
+      <span class="badge">In-Silico Hypothesis Generator</span>
+    </div>
   </header>
 
   <div class="disclaimer">
     <strong>Important Note (Not Medical Advice):</strong> This is an open-source <strong>computer simulation of research hypotheses</strong> built from published studies and datasets in <code>R0N1N9/pssdatlas</code>. It does <strong>not</strong> prove that any medication or supplement is safe or effective in people—its purpose is to help patients and researchers explore <em>why</em> symptoms can stay stuck after stopping a drug and <em>which multi-target ideas</em> deserve real clinical research.
   </div>
 
-  <div class="card" style="margin-bottom:20px;border-color:rgba(56,189,248,0.35);background:linear-gradient(180deg,#131e36,#131b2e);">
+  <div class="card plain-only" style="margin-bottom:20px;border-color:rgba(56,189,248,0.35);background:linear-gradient(180deg,#131e36,#131b2e);">
     <h2>
       <span>In Plain English: What Is This &amp; How Do I Read It?</span>
       <span class="badge">Patient-Friendly Guide</span>
@@ -883,7 +886,36 @@ document.getElementById("btn-apply-evolved").onclick = () => {{
   renderPills(); runSandbox();
 }};
 
+// --- Plain English / Scientific Mode Toggle ---
+let plainMode = true;
+try {{
+  const saved = localStorage.getItem("pssdsim-mode");
+  if (saved === "scientific") plainMode = false;
+}} catch (e) {{}}
+
+function applyMode() {{
+  const btn = document.getElementById("btn-mode-toggle");
+  const sub = document.getElementById("hdr-subtitle");
+  document.querySelectorAll(".plain-only").forEach(el => {{
+    el.style.display = plainMode ? "" : "none";
+  }});
+  const plainBanner = document.getElementById("plain-proto-summary");
+  if (plainBanner) plainBanner.style.display = plainMode ? "" : "none";
+  btn.textContent = plainMode
+    ? "Mode: Plain English (Switch to Scientific)"
+    : "Mode: Scientific (Switch to Plain English)";
+  sub.innerHTML = plainMode
+    ? "Computer simulation exploring why post-drug symptoms can stay stuck — grounded in <strong>R0N1N9/pssdatlas</strong>"
+    : "8-Axis Coupled Nonlinear ODE Dynamical System (H1–H6 + Epigenetic Lock) grounded in <strong>R0N1N9/pssdatlas</strong>";
+  try {{ localStorage.setItem("pssdsim-mode", plainMode ? "plain" : "scientific"); }} catch (e) {{}}
+}}
+document.getElementById("btn-mode-toggle").onclick = () => {{
+  plainMode = !plainMode;
+  applyMode();
+}};
+
 renderPills();
+applyMode();
 runSandbox();
 </script>
 </body>
