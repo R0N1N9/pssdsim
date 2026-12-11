@@ -1,5 +1,11 @@
 # pssdsim
 
+> **Start here**
+> - **New to this, or a patient or family member?** Read **[GUIDE.md](GUIDE.md)**: what the simulator is, what it has shown, and why it is not evidence that any treatment works.
+> - **Researcher or modeller?** Read **[RESEARCHERS.md](RESEARCHERS.md)**: equations, what is data-grounded versus assumed, sensitivity results, limits and how to reproduce.
+>
+> The model is **uncalibrated** and is not medical advice.
+
 **Live Interactive Simulator & Plain-English Dashboard:** https://r0n1n9.github.io/pssdsim/
 
 **In-silico systems-pharmacology simulator and self-evolving intervention discovery engine grounded in [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas).**
@@ -13,6 +19,7 @@
 - **Why can PSSD stay stuck after stopping a medication?** Imagine a marble sitting in a "healthy" valley. Normally, taking a medication pushes the marble uphill, and when you stop the medication, it rolls back into the healthy valley. This simulator explores the idea that in PSSD, several body systems—calming brain steroids, gut/brain inflammation, sleep/stress wiring, serotonin receptors, and slow cellular "memory"—push on each other in a feedback loop, trapping the marble in a second **"stuck" valley** even after the drug is completely out of your body.
 - **Why do single pills or supplements often wear off?** In this simulation, pushing on just *one* system at a time nudges the marble partway up the hill while you take it—but once you stop, the other stuck systems pull it back down.
 - **What is this tool doing?** Every 12 hours on autopilot, `pssdsim` pulls the latest real-world FDA, lab, and AI-cell data from `R0N1N9/pssdatlas`, tests hundreds of timed multi-target combinations on virtual patients, checks whether they **stay recovered 90 days after everything is stopped**, and updates the live dashboard at https://r0n1n9.github.io/pssdsim/.
+- **Is any of this proven?** No. The numbers inside the model were chosen by hand, not measured, so its results show what *would* happen if the ideas were true. See [GUIDE.md](GUIDE.md).
 
 ---
 
