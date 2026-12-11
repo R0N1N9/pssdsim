@@ -1,8 +1,18 @@
 # pssdsim
 
+**Live Interactive Simulator & Plain-English Dashboard:** https://r0n1n9.github.io/pssdsim/
+
 **In-silico systems-pharmacology simulator and self-evolving intervention discovery engine grounded in [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas).**
 
-> **Research Disclaimer:** `pssdsim` is a mathematical hypothesis-generation and dynamical-systems exploration tool. It models theoretical pathway interactions compiled in `pssdatlas` (H1–H6) and is **not** medical advice, clinical guidance, or validated pharmacology. All outputs require experimental and clinical validation.
+> **Important Note (Not Medical Advice):** `pssdsim` is an open-source **computer simulation of research hypotheses** built from published studies and datasets in `pssdatlas`. It does **not** prove that any drug or supplement is safe or effective in humans. Its purpose is to help PSSD sufferers and researchers understand *why* symptoms might stay stuck and *which multi-target ideas* deserve real laboratory and clinical trials.
+
+---
+
+## In Plain English (No Science Background Needed)
+
+- **Why can PSSD stay stuck after stopping a medication?** Imagine a marble sitting in a "healthy" valley. Normally, taking a medication pushes the marble uphill, and when you stop the medication, it rolls back into the healthy valley. This simulator explores the idea that in PSSD, several body systems—calming brain steroids, gut/brain inflammation, sleep/stress wiring, serotonin receptors, and slow cellular "memory"—push on each other in a feedback loop, trapping the marble in a second **"stuck" valley** even after the drug is completely out of your body.
+- **Why do single pills or supplements often wear off?** In this simulation, pushing on just *one* system at a time nudges the marble partway up the hill while you take it—but once you stop, the other stuck systems pull it back down.
+- **What is this tool doing?** Every 12 hours on autopilot, `pssdsim` pulls the latest real-world FDA, lab, and AI-cell data from `R0N1N9/pssdatlas`, tests hundreds of timed multi-target combinations on virtual patients, checks whether they **stay recovered 90 days after everything is stopped**, and updates the live dashboard at https://r0n1n9.github.io/pssdsim/.
 
 ---
 

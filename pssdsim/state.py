@@ -290,14 +290,39 @@ def save_evolution_state(
 
 
 def render_novelty_markdown(novelty: Dict[str, Any], result: EvolutionResult, state: Dict[str, Any]) -> str:
-    """Format novel findings as a concise GitHub Issue / notification body."""
+    """Format novel findings as a concise, plain-English GitHub Issue / notification body."""
     best = result.best_evaluation
+    plain_map = {
+        "neurosteroid_mod": "calming brain steroids (H1)",
+        "peripheral_neuromod": "small sensory nerve support (H2)",
+        "reward_da_mod": "dopamine pleasure/motivation circuits (H3)",
+        "vascular_rehab": "blood flow & tissue oxygenation (H4)",
+        "gut_ppara_butyrate": "gut & brain anti-inflammation (H5)",
+        "sleep_autonomic_reset": "sleep & calming the wired stress system (H6)",
+        "htr2c_antagonist": "quieting overactive 5-HT2C receptors (H6a)",
+        "plasticity_reset": "resetting slow cellular 'memory' (epigenetic lock)",
+    }
+    step_words = [
+        plain_map.get(s.intervention_id, s.intervention_id)
+        for s in sorted(best.protocol.steps, key=lambda x: (x.start_day, x.intervention_id))
+    ]
+    plain_combo = ", ".join(step_words[:-1]) + ", and " + step_words[-1] if len(step_words) > 1 else ", ".join(step_words)
+
     lines = [
         f"## pssdsim Autonomous Discovery Alert — Run #{state['run_count']} (Gen {state['total_generations']})",
         "",
-        "> *Research hypothesis-generation alert from `R0N1N9/pssdsim` — not medical advice.*",
+        "> *Computer-simulated research alert from `R0N1N9/pssdsim` — not medical advice.*",
         "",
-        "### Novel Findings Detected",
+        "### In Plain English",
+        (
+            f"The autonomous simulator finished cycle **#{state['run_count']}** (generation `{state['total_generations']}`) "
+            f"and found something genuinely new compared to previous runs. "
+            f"Its current top timed strategy combines **{len(best.protocol.steps)} systems** ({plain_combo}), "
+            f"keeping **`{best.remission_rate:.0%}`** of virtual patients recovered "
+            f"(average health **`{best.mean_durable_health:.2f}` / 1.00**) even 90 days after everything is stopped."
+        ),
+        "",
+        "### What Changed (Novel Findings)",
     ]
     for f in novelty.get("findings", []):
         lines.append(f"- **{f['title']}**")
@@ -306,7 +331,7 @@ def render_novelty_markdown(novelty: Dict[str, Any], result: EvolutionResult, st
     lines.extend([
         "",
         "### Current Best Evolved Protocol",
-        f"- **Durable Health (+90d zero-tx):** `{best.mean_durable_health:.3f}` | **Remission:** `{best.remission_rate:.0%}` | **Burden:** `{best.burden_score:.3f}`",
+        f"- **Lasting Health (+90d after stopping):** `{best.mean_durable_health:.3f}` | **Recovered:** `{best.remission_rate:.0%}` | **Complexity/Burden:** `{best.burden_score:.3f}`",
         "",
         "| Pathway | Axis | Window | Intensity | Taper | Open Targets |",
         "|---|---|---|---|---|---|",
@@ -321,8 +346,8 @@ def render_novelty_markdown(novelty: Dict[str, Any], result: EvolutionResult, st
 
     lines.extend([
         "",
-        "### Live Dashboard & Full Report",
-        "- Interactive Simulator: https://r0n1n9.github.io/pssdsim/",
+        "### Interactive Dashboard & Full Report",
+        "- Interactive Simulator (with Plain-English Guide): https://r0n1n9.github.io/pssdsim/",
         f"- Synced `pssdatlas` commit: `{state.get('atlas_commit_sha', '')[:10]}`",
         f"- Total distinct remission pathway combinations discovered so far: `{len(state['best_record']['discovered_pathway_signatures'])}`",
     ])

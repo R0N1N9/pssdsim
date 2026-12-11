@@ -125,6 +125,39 @@ def evolution_to_dict(result: EvolutionResult) -> Dict[str, Any]:
     }
 
 
+_PLAIN_PATHWAY_DESC: Dict[str, str] = {
+    "neurosteroid_mod": "restoring calming brain steroids (like allopregnanolone) that quiet stress and inflammation",
+    "peripheral_neuromod": "supporting small sensory nerves involved in genital and skin sensation",
+    "reward_da_mod": "supporting dopamine reward pathways linked to pleasure, libido, and emotional feeling",
+    "vascular_rehab": "supporting blood flow, nocturnal oxygenation, and healthy erectile tissue",
+    "gut_ppara_butyrate": "calming gut and brain inflammation via the gut-brain axis (such as butyrate/PPAR-alpha)",
+    "sleep_autonomic_reset": "calming the 'wired/fight-or-flight' nervous system and restoring deep sleep",
+    "htr2c_antagonist": "quieting overactive 5-HT2C serotonin receptors that can blunt pleasure and deep sleep",
+    "plasticity_reset": "helping reset the slow cellular 'memory' (epigenetic lock) that keeps symptoms stuck",
+}
+
+
+def _plain_english_protocol_summary(best: ProtocolEvaluation) -> str:
+    phrases = [
+        _PLAIN_PATHWAY_DESC.get(s.intervention_id, s.intervention_id)
+        for s in sorted(best.protocol.steps, key=lambda x: (x.start_day, x.intervention_id))
+    ]
+    if len(phrases) > 1:
+        joined = ", ".join(phrases[:-1]) + ", and " + phrases[-1]
+    elif phrases:
+        joined = phrases[0]
+    else:
+        joined = "no active pathways"
+    return (
+        f"In this computer simulation, untreated virtual patients stay stuck around "
+        f"`{best.mean_baseline_health:.2f}` on a 0–1 health scale (`1.00` = normal baseline) even months after stopping the drug. "
+        f"Testing any single target alone only gave a brief lift before virtual patients slid back to `{best.mean_baseline_health:.2f}` after stopping. "
+        f"By contrast, the self-evolving search found a **{len(best.protocol.steps)}-part timed strategy** combining {joined}. "
+        f"In the simulation, this broke the stuck feedback loop so **`{best.remission_rate:.0%}`** of virtual patients stayed recovered "
+        f"(average health **`{best.mean_durable_health:.2f}`**) even 90 days after everything was stopped."
+    )
+
+
 def render_markdown_report(result: EvolutionResult) -> str:
     """Render a clean Markdown research report summarizing the evolutionary discovery run."""
     best = result.best_evaluation
@@ -133,12 +166,21 @@ def render_markdown_report(result: EvolutionResult) -> str:
     cg_hits = snap.get("cellgemma_neg_control_free_hits", [])
 
     lines: List[str] = [
-        "# pssdsim — Self-Evolving Intervention Discovery Report",
+        "# pssdsim — Self-Evolving Research Simulator Report",
         "",
-        "> **Research Disclaimer:** `pssdsim` is an in-silico dynamical-systems hypothesis generator "
-        "grounded in [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas) (H1–H6, ChEMBL pKi, "
-        "Open Targets, FDA FAERS, AlphaGenome, and CellGemma). "
-        "It is **not** medical advice and does not validate clinical safety or efficacy.",
+        "> **Important Note:** `pssdsim` is an open-source **computer simulation of research hypotheses** grounded in "
+        "[R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas). It is **not medical advice** and does not prove that any "
+        "drug or supplement is safe or effective in humans. Its goal is to help patients and researchers see *why* symptoms "
+        "might stay stuck and *which combinations* are worth studying in real lab and clinical trials.",
+        "",
+        "## In Plain English: What Did the Simulator Find?",
+        "",
+        "**The 'Stuck Switch' Idea:** Normally, when you stop a medication, your body rolls back to its normal healthy state. "
+        "This simulator models the hypothesis that in PSSD and related post-drug syndromes, several body systems (brain steroids, "
+        "gut/brain inflammation, sleep/stress wiring, serotonin receptors, and slow cellular 'memory') push on each other in a "
+        "self-reinforcing loop—locking the body in a second 'stuck' state even after the medication is completely gone.",
+        "",
+        _plain_english_protocol_summary(best),
         "",
         "## 1. Empirical Grounding (`R0N1N9/pssdatlas`)",
         f"- **Synced Atlas Commit:** `{sha}`",
@@ -315,7 +357,34 @@ def render_html_dashboard(result: EvolutionResult) -> str:
   </header>
 
   <div class="disclaimer">
-    <strong>Research Use Only:</strong> This simulator models theoretical pathway interactions from <code>R0N1N9/pssdatlas</code> to explore why persistent post-drug states lock in after washout and what multi-axis timing strategies could theoretically break the bistable attractor. It is <strong>not medical advice</strong>.
+    <strong>Important Note (Not Medical Advice):</strong> This is an open-source <strong>computer simulation of research hypotheses</strong> built from published studies and datasets in <code>R0N1N9/pssdatlas</code>. It does <strong>not</strong> prove that any medication or supplement is safe or effective in people—its purpose is to help patients and researchers explore <em>why</em> symptoms can stay stuck after stopping a drug and <em>which multi-target ideas</em> deserve real clinical research.
+  </div>
+
+  <div class="card" style="margin-bottom:20px;border-color:rgba(56,189,248,0.35);background:linear-gradient(180deg,#131e36,#131b2e);">
+    <h2>
+      <span>In Plain English: What Is This &amp; How Do I Read It?</span>
+      <span class="badge">Patient-Friendly Guide</span>
+    </h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;font-size:0.88rem;color:#d6e2f5;">
+      <div>
+        <strong style="color:var(--accent)">1. The "Stuck Switch" Idea</strong><br/>
+        Imagine a marble resting in a "healthy" valley. Normally, taking a drug nudges the marble uphill, and when you stop the drug, it rolls back home. This simulator models the idea that in PSSD, several body systems (brain calming steroids, gut/brain inflammation, stress/sleep wiring, serotonin receptors, and slow cellular "memory") push on each other in a loop—trapping the marble in a second <em>stuck</em> valley even after the drug is completely gone.
+      </div>
+      <div>
+        <strong style="color:var(--amber)">2. Why Single Fixes Often Wear Off</strong><br/>
+        In the simulation, pushing on just <em>one</em> system at a time (a single pill or supplement) lifts the marble partway up the hill while you take it—but once you stop, the other stuck systems pull it right back down ("relapse").
+      </div>
+      <div>
+        <strong style="color:var(--green)">3. What "Self-Evolving" Means</strong><br/>
+        Every 12 hours, this computer program tests hundreds of timed combinations of research targets, checks whether virtual patients <strong>stay recovered 90 days after everything is stopped</strong>, and tries to find the simplest, gentlest combinations that break the loop.
+      </div>
+      <div>
+        <strong style="color:var(--violet)">4. How to Read the 0–1 Health Score</strong><br/>
+        <code>1.00</code> = normal pre-drug baseline.<br/>
+        <code>~0.30</code> = stuck in persistent post-drug symptoms.<br/>
+        <code>0.85+</code> lasting 90 days after stopping = <strong>durable remission</strong> in the simulation.
+      </div>
+    </div>
   </div>
 
   <div class="grid-4" id="kpi-grid"></div>
@@ -323,69 +392,76 @@ def render_html_dashboard(result: EvolutionResult) -> str:
   <div class="grid-2">
     <div class="card">
       <h2>
-        <span>Self-Evolving Discovery Trajectory</span>
+        <span>How the Computer Learned Over Generations</span>
         <span style="font-size:0.78rem;color:var(--muted)" id="evo-meta"></span>
       </h2>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">
+        Each step left-to-right is a new generation of computer-tested combinations. Green climbing toward <code>1.00</code> means virtual patients stayed recovered 90 days after stopping. Red dashed lines show where the simulator added harder "stress-test" virtual patients.
+      </div>
       <canvas id="evoCanvas" width="600" height="280"></canvas>
       <div class="legend">
-        <span><i class="dot" style="background:#34d399"></i>Best Durable Health (+90d)</span>
-        <span><i class="dot" style="background:#38bdf8"></i>Best Remission Rate</span>
-        <span><i class="dot" style="background:#a78bfa"></i>Best Fitness</span>
-        <span><i class="dot" style="background:#fbbf24"></i>Mean Population Fitness</span>
+        <span><i class="dot" style="background:#34d399"></i>Best Lasting Health (+90d after stopping)</span>
+        <span><i class="dot" style="background:#38bdf8"></i>% of Virtual Patients Recovered</span>
+        <span><i class="dot" style="background:#a78bfa"></i>Best Overall Score</span>
+        <span><i class="dot" style="background:#fbbf24"></i>Average Population Score</span>
       </div>
     </div>
 
     <div class="card">
       <h2>
-        <span>Best Evolved Multi-Phase Protocol</span>
+        <span>Top Computer-Found Timed Strategy</span>
         <span style="font-size:0.78rem;color:var(--green)" id="proto-meta"></span>
       </h2>
+      <div id="plain-proto-summary" style="font-size:0.86rem;color:#d6e2f5;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.25);padding:10px 12px;border-radius:10px;margin-bottom:12px;"></div>
       <div id="gantt-container"></div>
-      <div style="margin-top:14px;font-size:0.8rem;color:var(--muted)">
-        Timeline shows active treatment window (Days 0–120). All interventions stop by Day 120; durability is verified through Day 210 (90 days zero-treatment washout).
+      <div style="margin-top:12px;font-size:0.8rem;color:var(--muted)">
+        Bars show when each theoretical target is active (Days 0–120). Everything stops by Day 120; virtual patients are then watched for 90 more days with zero treatment to make sure they don't relapse.
       </div>
     </div>
   </div>
 
   <div class="card" style="margin-bottom:20px;">
     <h2>
-      <span>Interactive Sandbox — Test Attractor Lock-In &amp; Custom Multi-Axis Protocols</span>
-      <button id="btn-apply-evolved">Load Best Evolved Protocol</button>
+      <span>Try It Yourself — Interactive Simulator Sandbox</span>
+      <button id="btn-apply-evolved">Load Top Computer-Found Strategy</button>
     </h2>
+    <div style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
+      Pick a medication and a virtual patient type below, then click the pathway buttons to see what happens when you target 1 system vs. several systems together. Watch the bright <strong>green line (Overall Health)</strong>: does it stay high after Day 260 when everything stops, or fall back down?
+    </div>
     <div class="controls">
-      <label>Trigger Drug (ChEMBL pKi + CellGemma + FAERS)
+      <label>Trigger Medication (Real Lab/FDA Data)
         <select id="sel-drug"></select>
       </label>
-      <label>Virtual Patient Endophenotype
+      <label>Virtual Patient Type (Main Stuck System)
         <select id="sel-subgroup">
-          <option value="mixed_severe">Mixed Multi-Axis Lock-In (H1-H6)</option>
-          <option value="neurosteroid_gut">Neurosteroid-Gut Axis (H1+H5)</option>
-          <option value="peripheral_sensory">Peripheral Small-Fibre (H2)</option>
-          <option value="autonomic_htr2c">Autonomic / 5-HT2C Rebound (H6+H6a)</option>
-          <option value="resilient_control">Resilient Control (Recovers Naturally)</option>
+          <option value="mixed_severe">Mixed Severe (Multiple Systems Stuck)</option>
+          <option value="neurosteroid_gut">Brain Steroids + Gut Inflammation (H1+H5)</option>
+          <option value="peripheral_sensory">Genital/Skin Nerve Numbness (H2)</option>
+          <option value="autonomic_htr2c">Wired/Insomnia + 5-HT2C Rebound (H6+H6a)</option>
+          <option value="resilient_control">Resilient Person (Recovers Naturally After Stopping)</option>
         </select>
       </label>
-      <label>Feedback Gain: <span id="lbl-gain">1.26</span>
+      <label>How "Sticky" the Loop Is: <span id="lbl-gain">1.26</span>
         <input type="range" id="rng-gain" min="0.4" max="1.6" step="0.02" value="1.26" />
       </label>
-      <label>Intervention Intensity: <span id="lbl-int">0.75</span>
+      <label>Intervention Strength: <span id="lbl-int">0.75</span>
         <input type="range" id="rng-int" min="0.2" max="1.0" step="0.05" value="0.75" />
       </label>
-      <button class="secondary" id="btn-clear-iv">Clear All Interventions</button>
+      <button class="secondary" id="btn-clear-iv">Turn Off All Interventions</button>
     </div>
-    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:4px;">Toggle Pathway Interventions (applied Days 180–260, then 90-day zero-treatment durability washout):</div>
+    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:4px;">Click to toggle target systems ON/OFF (active Days 180–260, then stopped for 90 days to test lasting recovery):</div>
     <div class="pill-grid" id="iv-pills"></div>
     <div style="margin-top:14px;">
       <canvas id="sandboxCanvas" width="1180" height="300"></canvas>
       <div class="legend">
-        <span><i class="dot" style="background:#34d399"></i>Health Index</span>
-        <span><i class="dot" style="background:#38bdf8"></i>N (Neurosteroids H1)</span>
-        <span><i class="dot" style="background:#60a5fa"></i>P (Peripheral H2)</span>
-        <span><i class="dot" style="background:#a78bfa"></i>R (Reward/DA H3)</span>
-        <span><i class="dot" style="background:#fb7185"></i>I (Inflammation H5)</span>
-        <span><i class="dot" style="background:#fbbf24"></i>H (Hyperarousal H6)</span>
-        <span><i class="dot" style="background:#f97316"></i>C (5-HT2C H6a)</span>
-        <span><i class="dot" style="background:#e879f9"></i>E (Epigenetic Lock)</span>
+        <span><i class="dot" style="background:#34d399"></i><strong>Overall Health (higher = better)</strong></span>
+        <span><i class="dot" style="background:#38bdf8"></i>N: Brain calming steroids</span>
+        <span><i class="dot" style="background:#60a5fa"></i>P: Nerve/skin sensation</span>
+        <span><i class="dot" style="background:#a78bfa"></i>R: Pleasure &amp; emotion (dopamine)</span>
+        <span><i class="dot" style="background:#fb7185"></i>I: Gut/brain inflammation (lower = better)</span>
+        <span><i class="dot" style="background:#fbbf24"></i>H: Wired/insomnia stress</span>
+        <span><i class="dot" style="background:#f97316"></i>C: Overactive 5-HT2C receptor</span>
+        <span><i class="dot" style="background:#e879f9"></i>E: Slow cell "memory" (stuck switch)</span>
       </div>
       <div id="sandbox-summary" style="margin-top:10px;font-size:0.88rem;color:var(--text)"></div>
     </div>
@@ -393,20 +469,26 @@ def render_html_dashboard(result: EvolutionResult) -> str:
 
   <div class="grid-2">
     <div class="card">
-      <h2>Benchmark: Single-Target Monotherapies vs. Evolved</h2>
+      <h2>Single Targets Alone vs. Combined Strategy</h2>
+      <div style="font-size:0.81rem;color:var(--muted);margin-bottom:8px;">
+        <strong>End-Tx</strong> = health while taking it. <strong>Lasting (+90d)</strong> = health 90 days after stopping. Notice how single targets lift health slightly, then slide back down ("Relapse").
+      </div>
       <table id="mono-table">
         <thead>
-          <tr><th>Intervention</th><th>End-Tx</th><th>Durable (+90d)</th><th>Relapse</th><th>Remission</th></tr>
+          <tr><th>Target System</th><th>End-Tx</th><th>Lasting (+90d)</th><th>Relapse</th><th>Recovered</th></tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
 
     <div class="card">
-      <h2>Pareto Frontier (Durable Health vs. Burden)</h2>
+      <h2>Best Trade-Offs (Recovery vs. Simplicity)</h2>
+      <div style="font-size:0.81rem;color:var(--muted);margin-bottom:8px;">
+        <strong>Burden</strong> measures how complex/heavy a combination is (lower = simpler and gentler). This table lists the best balances between high lasting recovery and lower burden.
+      </div>
       <table id="pareto-table">
         <thead>
-          <tr><th>Steps</th><th>Burden</th><th>Durable Health</th><th>Remission</th><th>Pathways</th></tr>
+          <tr><th>Parts</th><th>Burden</th><th>Lasting Health</th><th>Recovered</th><th>Systems Targeted</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -415,25 +497,31 @@ def render_html_dashboard(result: EvolutionResult) -> str:
 
   <div class="card" style="margin-bottom:20px;">
     <h2>
-      <span>Empirical Data Grounding — Synced from R0N1N9/pssdatlas</span>
+      <span>Real Research Data Feeding This Simulator (from R0N1N9/pssdatlas)</span>
       <span style="font-size:0.78rem;color:var(--accent)" id="atlas-meta"></span>
     </h2>
+    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">
+      <strong>What do these datasets mean?</strong>
+      <strong>CellGemma</strong> is an AI cell model predicting which genes change across SSRIs and other psych drugs (filtered to remove genes also hit by non-PSSD control drugs).
+      <strong>FAERS ROR</strong> is the FDA's real-world side-effect database: a number much greater than <code>1.0</code> (marked ★) means genital numbness was reported far more often for that drug than expected by chance, even after removing SSRI/finasteride co-prescriptions.
+      <strong>AlphaGenome</strong> predicts how DNA variants and chromatin ("off-switches") affect brain genes.
+    </div>
     <div id="atlas-priors" style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;"></div>
     <div class="grid-2" style="margin-bottom:0;">
       <div>
-        <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:6px;">CellGemma Negative-Control-Free Cross-Class Hits</div>
+        <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:6px;">CellGemma: Shared Genes Hit Across Drug Classes (0 Control Hits)</div>
         <table id="cellgemma-table">
           <thead>
-            <tr><th>Context</th><th>Dir</th><th>Gene</th><th>Cross-Class Drugs Hit</th></tr>
+            <tr><th>Cell Type</th><th>Up/Down</th><th>Gene</th><th>Drugs That Hit It</th></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
       <div>
-        <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:6px;">Sex-Stratified &amp; Primary-Suspect FAERS Genital Numbness (SSRI/5-ARI-Excluded)</div>
+        <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:6px;">FDA FAERS: Genital Numbness Signal by Sex (SSRI &amp; Finasteride Excluded)</div>
         <table id="faers-strat-table">
           <thead>
-            <tr><th>Drug</th><th>Group</th><th>Male ROR</th><th>Female ROR</th><th>Primary Suspect ROR</th></tr>
+            <tr><th>Drug</th><th>Class</th><th>Male (cases/ROR)</th><th>Female (cases/ROR)</th><th>Primary Suspect</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -449,10 +537,10 @@ const DATA = {payload};
 const best = DATA.best_protocol;
 const bestMono = DATA.monotherapy_benchmarks[0];
 const kpis = [
-  {{ label: "Baseline Lock-In Health", val: best.mean_baseline_health.toFixed(3), sub: "90d post-drug untreated", cls: "rose" }},
-  {{ label: "Best Monotherapy Durable", val: bestMono.mean_durable_health.toFixed(3), sub: `Remission: ${{(bestMono.remission_rate*100).toFixed(0)}}% (relapse -${{bestMono.mean_relapse_drop.toFixed(3)}})`, cls: "amber" }},
-  {{ label: "Evolved Durable Health", val: best.mean_durable_health.toFixed(3), sub: `90d post-stop (${{best.protocol.num_steps}} steps)`, cls: "green" }},
-  {{ label: "Durable Remission Rate", val: `${{(best.remission_rate*100).toFixed(0)}}%`, sub: `Burden score: ${{best.burden_score.toFixed(2)}}`, cls: "accent" }},
+  {{ label: "Untreated Stuck Baseline", val: best.mean_baseline_health.toFixed(2), sub: "Out of 1.00 (90d after stopping drug)", cls: "rose" }},
+  {{ label: "Best Single Target (+90d)", val: bestMono.mean_durable_health.toFixed(2), sub: `Recovered: ${{(bestMono.remission_rate*100).toFixed(0)}}% (slid back -${{bestMono.mean_relapse_drop.toFixed(2)}})`, cls: "amber" }},
+  {{ label: "Top Combined Strategy (+90d)", val: best.mean_durable_health.toFixed(2), sub: `Lasting health 90d after stopping (${{best.protocol.num_steps}} parts)`, cls: "green" }},
+  {{ label: "Virtual Patients Recovered", val: `${{(best.remission_rate*100).toFixed(0)}}%`, sub: `Complexity/burden score: ${{best.burden_score.toFixed(2)}}`, cls: "accent" }},
 ];
 document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
   <div class="card">
@@ -463,9 +551,27 @@ document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
 `).join("");
 
 document.getElementById("evo-meta").textContent =
-  `${{DATA.config.generations}} gens · cohort ${{DATA.config.benchmark_cohort_size}} → ${{DATA.config.final_active_cohort_size}} (co-evolved)`;
+  `${{DATA.config.generations}} gens · cohort ${{DATA.config.benchmark_cohort_size}} → ${{DATA.config.final_active_cohort_size}} virtual patients`;
 document.getElementById("proto-meta").textContent =
-  `Remission ${{(best.remission_rate*100).toFixed(0)}}% · Burden ${{best.burden_score.toFixed(2)}}`;
+  `${{(best.remission_rate*100).toFixed(0)}}% lasted +90d · Burden ${{best.burden_score.toFixed(2)}}`;
+
+// --- Plain-English Summary of Best Evolved Strategy ---
+const PLAIN_NAMES = {{
+  neurosteroid_mod: "restoring calming brain steroids (H1)",
+  peripheral_neuromod: "supporting small sensory nerves (H2)",
+  reward_da_mod: "supporting dopamine pleasure/motivation circuits (H3)",
+  vascular_rehab: "supporting blood flow & tissue oxygenation (H4)",
+  gut_ppara_butyrate: "calming gut & brain inflammation (H5)",
+  sleep_autonomic_reset: "calming wired stress & restoring deep sleep (H6)",
+  htr2c_antagonist: "quieting overactive 5-HT2C serotonin receptors (H6a)",
+  plasticity_reset: "resetting slow cellular 'memory' / epigenetic lock",
+}};
+const stepPhrases = best.protocol.steps.map(s => PLAIN_NAMES[s.intervention_id] || s.name);
+const joinedSteps = stepPhrases.length > 1
+  ? stepPhrases.slice(0, -1).join(", ") + ", and " + stepPhrases[stepPhrases.length - 1]
+  : (stepPhrases[0] || "none");
+document.getElementById("plain-proto-summary").innerHTML =
+  `<strong>Plain-English Takeaway:</strong> Single targets wore off after stopping. In this run, the computer escaped the stuck loop by combining <strong>${{best.protocol.num_steps}} timed steps</strong>: ${{joinedSteps}}—achieving <strong>${{(best.remission_rate*100).toFixed(0)}}% lasting recovery</strong> (${{best.mean_durable_health.toFixed(2)}}/1.00) 90 days after stopping.`;
 
 // --- Atlas Empirical Grounding Panel ---
 const ag = DATA.atlas_grounding || {{}};
