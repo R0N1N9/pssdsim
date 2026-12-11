@@ -1,0 +1,253 @@
+{
+  "settings": {
+    "subgroup": "mixed_severe",
+    "trigger": "olanzapine",
+    "exposure_days": 90.0,
+    "washout_days": 90.0,
+    "long_washout_days": 365.0,
+    "spread": 2.0,
+    "morris_trajectories": 20,
+    "morris_levels": 4,
+    "monte_carlo_samples": 300,
+    "seed": 7
+  },
+  "protocol": {
+    "name": "Best Evolved Protocol",
+    "num_steps": 4,
+    "burden_score": 2.1307,
+    "steps": [
+      {
+        "intervention_id": "gut_ppara_butyrate",
+        "name": "Gut-Brain PPARa / Butyrate / Microbiota (H5)",
+        "axis": "H5",
+        "start_day": 0.0,
+        "duration_days": 90.0,
+        "end_day": 90.0,
+        "intensity": 0.79,
+        "taper_days": 0.0
+      },
+      {
+        "intervention_id": "plasticity_reset",
+        "name": "Chromatin / Synaptic Plasticity Reset Window",
+        "axis": "Epigenetic",
+        "start_day": 15.0,
+        "duration_days": 65.0,
+        "end_day": 80.0,
+        "intensity": 1.0,
+        "taper_days": 20.0
+      },
+      {
+        "intervention_id": "neurosteroid_mod",
+        "name": "Neurosteroid / Allopregnanolone Axis (H1)",
+        "axis": "H1",
+        "start_day": 30.0,
+        "duration_days": 85.0,
+        "end_day": 115.0,
+        "intensity": 0.75,
+        "taper_days": 14.0
+      },
+      {
+        "intervention_id": "htr2c_antagonist",
+        "name": "Selective 5-HT2C Rebound Antagonism (H6a)",
+        "axis": "H6a",
+        "start_day": 35.0,
+        "duration_days": 60.0,
+        "end_day": 95.0,
+        "intensity": 0.82,
+        "taper_days": 26.0
+      }
+    ]
+  },
+  "nominal": {
+    "untreated_health": 0.2551,
+    "locked": 1.0,
+    "protocol_durable_health": 0.9987,
+    "protocol_durable": 1.0
+  },
+  "morris": {
+    "untreated_health": {
+      "k_clear_I": {
+        "mu": 0.07073606093859479,
+        "mu_star": 0.07073606093859479,
+        "sigma": 0.12871373017780763
+      },
+      "neuropathy_vulnerability": {
+        "mu": -0.019840062397612556,
+        "mu_star": 0.019840062397612556,
+        "sigma": 0.013179234758625268
+      },
+      "k_rec_V": {
+        "mu": 0.02757362204287651,
+        "mu_star": 0.02757362204287651,
+        "sigma": 0.011361223585651073
+      },
+      "epigenetic_stickiness": {
+        "mu": -0.2345046416190371,
+        "mu_star": 0.2345046416190371,
+        "sigma": 0.3122152735368467
+      },
+      "htr2c_risk": {
+        "mu": -0.0716488834948126,
+        "mu_star": 0.0716488834948126,
+        "sigma": 0.12796402284653702
+      },
+      "feedback_gain": {
+        "mu": -0.5754663202341976,
+        "mu_star": 0.5754663202341976,
+        "sigma": 0.3405059175861871
+      },
+      "vascular_vulnerability": {
+        "mu": -0.029101220536258805,
+        "mu_star": 0.029101220536258805,
+        "sigma": 0.01112008870042391
+      },
+      "k_rec_N": {
+        "mu": 0.18305515313689152,
+        "mu_star": 0.18305515313689152,
+        "sigma": 0.25927334784997114
+      },
+      "k_clear_C": {
+        "mu": 0.09169962667010965,
+        "mu_star": 0.09169962667010965,
+        "sigma": 0.14162263063392203
+      },
+      "k_clear_E": {
+        "mu": 0.043443226547700144,
+        "mu_star": 0.043443226547700144,
+        "sigma": 0.08519375001202929
+      },
+      "reward_vulnerability": {
+        "mu": -0.043586731593279346,
+        "mu_star": 0.043586731593279346,
+        "sigma": 0.02248167667146793
+      },
+      "k_rec_R": {
+        "mu": 0.05060267653949273,
+        "mu_star": 0.05060267653949273,
+        "sigma": 0.02119153640521721
+      },
+      "k_clear_H": {
+        "mu": 0.043220086325125924,
+        "mu_star": 0.043220086325125924,
+        "sigma": 0.07106566932898978
+      },
+      "k_rec_P": {
+        "mu": 0.02475782932470355,
+        "mu_star": 0.02475782932470355,
+        "sigma": 0.0171789936805986
+      },
+      "srd5a_vulnerability": {
+        "mu": -0.09773043261462716,
+        "mu_star": 0.09773043261462716,
+        "sigma": 0.06951796302103712
+      },
+      "gut_vulnerability": {
+        "mu": -0.11778495241169269,
+        "mu_star": 0.11778495241169269,
+        "sigma": 0.19684846444711868
+      }
+    },
+    "protocol_durable_health": {
+      "k_clear_I": {
+        "mu": 0.11823803640455703,
+        "mu_star": 0.11823803640455703,
+        "sigma": 0.3383933196766958
+      },
+      "neuropathy_vulnerability": {
+        "mu": -0.006474107212879163,
+        "mu_star": 0.006474107212879163,
+        "sigma": 0.009139050752507052
+      },
+      "k_rec_V": {
+        "mu": 0.008435380695350058,
+        "mu_star": 0.008435380695350058,
+        "sigma": 0.010821052987842777
+      },
+      "epigenetic_stickiness": {
+        "mu": -0.12693790679809064,
+        "mu_star": 0.12693790679809064,
+        "sigma": 0.36823179592941424
+      },
+      "htr2c_risk": {
+        "mu": -0.24454176718682255,
+        "mu_star": 0.24454176718682255,
+        "sigma": 0.4879066327538852
+      },
+      "feedback_gain": {
+        "mu": -0.7481208203973359,
+        "mu_star": 0.7481208203973359,
+        "sigma": 0.6201141286589505
+      },
+      "vascular_vulnerability": {
+        "mu": -0.008940215034169271,
+        "mu_star": 0.008940215034169271,
+        "sigma": 0.013372717695381177
+      },
+      "k_rec_N": {
+        "mu": 0.06218709090022895,
+        "mu_star": 0.06218709090022895,
+        "sigma": 0.25453805362283954
+      },
+      "k_clear_C": {
+        "mu": 0.06260110944943473,
+        "mu_star": 0.06260110944943473,
+        "sigma": 0.25182693021017444
+      },
+      "k_clear_E": {
+        "mu": 0.0064855311745924266,
+        "mu_star": 0.0064855311745924266,
+        "sigma": 0.01090825286557249
+      },
+      "reward_vulnerability": {
+        "mu": -0.07094563975392812,
+        "mu_star": 0.07094563975392812,
+        "sigma": 0.2565961806152682
+      },
+      "k_rec_R": {
+        "mu": 0.1258781173907693,
+        "mu_star": 0.1258781173907693,
+        "sigma": 0.3575771478776529
+      },
+      "k_clear_H": {
+        "mu": 0.1822011174096445,
+        "mu_star": 0.1822011174096445,
+        "sigma": 0.4257586815214852
+      },
+      "k_rec_P": {
+        "mu": 0.010466611064055827,
+        "mu_star": 0.010466611064055827,
+        "sigma": 0.007139451511350171
+      },
+      "srd5a_vulnerability": {
+        "mu": -0.010754617826777902,
+        "mu_star": 0.010754617826777902,
+        "sigma": 0.020165142553104757
+      },
+      "gut_vulnerability": {
+        "mu": -0.1289133391336969,
+        "mu_star": 0.1289133391336969,
+        "sigma": 0.357574675123332
+      }
+    }
+  },
+  "monte_carlo": {
+    "samples": 300,
+    "share_locked": 0.9333333333333333,
+    "untreated_health_quantiles": {
+      "p05": 0.1479,
+      "p25": 0.2094,
+      "p50": 0.2784,
+      "p75": 0.3905,
+      "p95": 0.9008
+    },
+    "share_of_locked_with_durable_protocol_response": 0.7178571428571429,
+    "protocol_durable_health_quantiles_among_locked": {
+      "p05": 0.1477,
+      "p25": 0.2303,
+      "p50": 0.9958,
+      "p75": 0.9989,
+      "p95": 0.9998
+    }
+  },
+  "scope_note": "Only PatientParameters were perturbed. Fixed coupling coefficients and Hill thresholds in mechanisms.derivatives were held constant."
+}

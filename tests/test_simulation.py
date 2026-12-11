@@ -84,7 +84,7 @@ class TestEvolutionAndReporting(unittest.TestCase):
 
         # Report renderers produce valid outputs
         md = render_markdown_report(res)
-        self.assertIn("Best Evolved Multi-Phase Protocol", md)
+        self.assertIn("Best Evolved Pathway Combination", md)
         html = render_html_dashboard(res)
         self.assertIn("pssdsim — Self-Evolving Mechanistic Attractor Simulator", html)
         data = evolution_to_dict(res)
@@ -152,6 +152,25 @@ class TestEvolutionAndReporting(unittest.TestCase):
         for sg, info in prec.items():
             self.assertGreater(len(info["stage_b_tests"]), 0)
             self.assertIn("protocol", info)
+
+    def test_sensitivity_analysis_runs_and_is_consistent(self):
+        from pssdsim.sensitivity import PARAM_NAMES, SensitivitySettings, render_sensitivity_markdown, run_sensitivity
+
+        settings = SensitivitySettings(morris_trajectories=2, monte_carlo_samples=10, long_washout_days=180.0)
+        res = run_sensitivity(settings)
+        self.assertEqual(set(res["morris"]["untreated_health"]), set(PARAM_NAMES))
+        mc = res["monte_carlo"]
+        self.assertGreaterEqual(mc["share_locked"], 0.0)
+        self.assertLessEqual(mc["share_locked"], 1.0)
+        # Nominal mixed_severe patient should be locked under the hand-set parameters
+        self.assertEqual(res["nominal"]["locked"], 1.0)
+        self.assertIn("uncalibrated", render_sensitivity_markdown(res))
+
+        resilient = run_sensitivity(
+            SensitivitySettings(subgroup="resilient_control", morris_trajectories=1, monte_carlo_samples=5),
+            use_best_protocol=False,
+        )
+        self.assertEqual(resilient["nominal"]["locked"], 0.0)
 
 
 if __name__ == "__main__":
