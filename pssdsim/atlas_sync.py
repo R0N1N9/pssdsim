@@ -107,6 +107,13 @@ def sync_from_github(repo: str = DEFAULT_ATLAS_REPO, out_path: Path = SNAPSHOT_P
     cellgemma_md = _gh_fetch_text(repo, "research/cellgemma_summary.md")
     persistence_csv = _gh_fetch_text(repo, "analysis/results/persistence_genes.csv")
 
+    # Optional unified pssdsim bundle (added in R0N1N9/pssdatlas commit 39038f4+)
+    bundle_raw: Dict[str, Any] = {}
+    try:
+        bundle_raw = json.loads(_gh_fetch_text(repo, "research/pssdsim_data_bundle.json"))
+    except Exception:
+        bundle_raw = {}
+
     # 1. ChEMBL binding affinities (dict of drug -> {gene: pKi})
     chembl_binding: Dict[str, Dict[str, float]] = {}
     raw_binding = targets_raw.get("binding", {})
@@ -189,11 +196,16 @@ def sync_from_github(repo: str = DEFAULT_ATLAS_REPO, out_path: Path = SNAPSHOT_P
     snapshot: Dict[str, Any] = {
         "source_repo": repo,
         "source_commit_sha": head_sha,
+        "bundle_schema_version": bundle_raw.get("schema_version", ""),
+        "bundle_generated": bundle_raw.get("generated", ""),
         "faers_date": faers_sens_raw.get("date", ""),
         "faers_n_clean_reports": faers_sens_raw.get("n_clean", 0),
         "chembl_binding": chembl_binding,
         "open_targets": open_targets,
         "faers_clean": faers_clean,
+        "faers_stratified": bundle_raw.get("faers_stratified", []),
+        "faers_temporal_split": bundle_raw.get("faers_temporal_split", []),
+        "faers_case_audits": bundle_raw.get("faers_case_audits", []),
         "cellgemma_neg_control_free_hits": cellgemma_hits,
         "persistence_genes": persistence_genes,
         "alphagenome": alphagenome,

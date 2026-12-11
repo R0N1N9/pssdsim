@@ -68,11 +68,14 @@ def evolution_to_dict(result: EvolutionResult) -> Dict[str, Any]:
         "atlas_grounding": {
             "source_repo": snap.get("source_repo", "R0N1N9/pssdatlas"),
             "source_commit_sha": snap.get("source_commit_sha", ""),
+            "bundle_schema_version": snap.get("bundle_schema_version", ""),
+            "bundle_generated": snap.get("bundle_generated", ""),
             "faers_date": snap.get("faers_date", ""),
             "faers_n_clean_reports": snap.get("faers_n_clean_reports", 0),
             "n_chembl_drugs": len(snap.get("chembl_binding", {})),
             "n_open_targets": len(snap.get("open_targets", {})),
             "n_persistence_genes": len(snap.get("persistence_genes", [])),
+            "faers_stratified": snap.get("faers_stratified", []),
             "cellgemma_neg_control_free_hits": snap.get("cellgemma_neg_control_free_hits", []),
             "alphagenome": snap.get("alphagenome", {}),
         },
@@ -416,12 +419,26 @@ def render_html_dashboard(result: EvolutionResult) -> str:
       <span style="font-size:0.78rem;color:var(--accent)" id="atlas-meta"></span>
     </h2>
     <div id="atlas-priors" style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;"></div>
-    <table id="cellgemma-table">
-      <thead>
-        <tr><th>CellGemma Context</th><th>Dir</th><th>Gene (Neg-Control-Free)</th><th>Cross-Class Drugs Hit</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:6px;">CellGemma Negative-Control-Free Cross-Class Hits</div>
+        <table id="cellgemma-table">
+          <thead>
+            <tr><th>Context</th><th>Dir</th><th>Gene</th><th>Cross-Class Drugs Hit</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:6px;">Sex-Stratified &amp; Primary-Suspect FAERS Genital Numbness (SSRI/5-ARI-Excluded)</div>
+        <table id="faers-strat-table">
+          <thead>
+            <tr><th>Drug</th><th>Group</th><th>Male ROR</th><th>Female ROR</th><th>Primary Suspect ROR</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -452,8 +469,9 @@ document.getElementById("proto-meta").textContent =
 
 // --- Atlas Empirical Grounding Panel ---
 const ag = DATA.atlas_grounding || {{}};
+const bundleTag = ag.bundle_schema_version ? ` · bundle v${{ag.bundle_schema_version}}` : "";
 document.getElementById("atlas-meta").textContent =
-  `commit ${{(ag.source_commit_sha || "").slice(0, 10)}} · ${{ag.n_chembl_drugs || 0}} ChEMBL drugs · ${{ag.n_open_targets || 0}} Open Targets · ${{(ag.faers_n_clean_reports || 0).toLocaleString()}} clean FAERS`;
+  `commit ${{(ag.source_commit_sha || "").slice(0, 10)}}${{bundleTag}} · ${{ag.n_chembl_drugs || 0}} ChEMBL drugs · ${{ag.n_open_targets || 0}} Open Targets · ${{(ag.faers_n_clean_reports || 0).toLocaleString()}} clean FAERS`;
 const alpha = ag.alphagenome || {{}};
 const rs = alpha.htr2c_rs3813929 || {{}};
 const srd = alpha.srd5a2_polycomb || {{}};
@@ -464,10 +482,21 @@ document.getElementById("atlas-priors").innerHTML =
 document.querySelector("#cellgemma-table tbody").innerHTML =
   (ag.cellgemma_neg_control_free_hits || []).map(h => `
     <tr>
-      <td><code>${{h.context}}</code></td>
+      <td><code>${{h.context.replace("human_", "")}}</code></td>
       <td class="${{h.direction === '+' ? 'green' : 'rose'}}"><strong>${{h.direction}}</strong></td>
       <td><strong><code>${{h.gene}}</code></strong></td>
       <td>${{(h.all_drugs || []).join(", ")}}</td>
+    </tr>
+  `).join("");
+const fmtRor = (a, ror, sig) => ror ? `<span class="${{sig ? 'rose' : ''}}">${{a}} / ${{Number(ror).toFixed(2)}}${{sig ? ' ★' : ''}}</span>` : `${{a || 0}} / —`;
+document.querySelector("#faers-strat-table tbody").innerHTML =
+  (ag.faers_stratified || []).slice(0, 10).map(r => `
+    <tr>
+      <td><strong>${{r.drug}}</strong></td>
+      <td style="color:var(--muted)">${{r.group || ""}}</td>
+      <td>${{fmtRor(r.male_a, r.male_ror, r.male_signal)}}</td>
+      <td>${{fmtRor(r.female_a, r.female_ror, r.female_signal)}}</td>
+      <td>${{fmtRor(r.primary_suspect_a, r.primary_suspect_ror, r.primary_suspect_signal)}}</td>
     </tr>
   `).join("");
 

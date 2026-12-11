@@ -47,16 +47,19 @@ def _cellgemma_drug_hits(snapshot: Dict, chembl_name: str) -> Tuple[int, int, bo
 
 
 def _faers_sensory_boost(snapshot: Dict, chembl_name: str) -> float:
-    """Return bounded log-scaled sensory signal boost from clean FAERS RORs."""
+    """Return bounded log-scaled sensory signal boost from clean & primary-suspect FAERS RORs."""
     drug_rows = snapshot.get("faers_clean", {}).get(chembl_name, {})
     best_ror = 1.0
     for rxn in ("GENITAL HYPOAESTHESIA", "GENITAL ANAESTHESIA"):
         info = drug_rows.get(rxn)
         if info and info.get("clean_signal") and info.get("clean_ror"):
             best_ror = max(best_ror, float(info["clean_ror"]))
+    for srow in snapshot.get("faers_stratified", []):
+        if srow.get("drug") == chembl_name and srow.get("primary_suspect_signal") and srow.get("primary_suspect_ror"):
+            best_ror = max(best_ror, float(srow["primary_suspect_ror"]))
     if best_ror <= 1.0:
         return 0.0
-    return min(0.015, 0.003 * math.log(best_ror))
+    return min(0.016, 0.0032 * math.log(best_ror))
 
 
 _DRUG_META: Dict[str, Tuple[str, str, str]] = {

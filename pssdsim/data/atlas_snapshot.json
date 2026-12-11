@@ -1,6 +1,8 @@
 {
   "source_repo": "R0N1N9/pssdatlas",
-  "source_commit_sha": "9bab8b206fa090d65234abe412285a8557ecc1b6",
+  "source_commit_sha": "39038f41ab5fe7abde7b78748b7c7830d3fd7482",
+  "bundle_schema_version": "1.0.0",
+  "bundle_generated": "2026-12-11",
   "faers_date": "2026-12-10",
   "faers_n_clean_reports": 17424886,
   "chembl_binding": {
@@ -1815,6 +1817,785 @@
       }
     }
   },
+  "faers_stratified": [
+    {
+      "drug": "mirtazapine",
+      "group": "Focus (NaSSA)",
+      "primary_suspect_drug_total": 61521,
+      "primary_suspect_a": 23,
+      "primary_suspect_ror": 25.83518098408668,
+      "primary_suspect_lo": 16.855232021040855,
+      "primary_suspect_hi": 39.59937042974605,
+      "primary_suspect_signal": true,
+      "male_drug_total": 24655,
+      "male_a": 20,
+      "male_ror": 30.896117713521875,
+      "male_lo": 19.3969200195524,
+      "male_hi": 49.21245686457328,
+      "male_signal": true,
+      "female_drug_total": 32500,
+      "female_a": 3,
+      "female_ror": 11.618004359517274,
+      "female_lo": 3.6615260460324457,
+      "female_hi": 36.863871402477606,
+      "female_signal": true
+    },
+    {
+      "drug": "aripiprazole",
+      "group": "Focus (Antipsychotic)",
+      "primary_suspect_drug_total": 94553,
+      "primary_suspect_a": 14,
+      "primary_suspect_ror": 9.856748659690302,
+      "primary_suspect_lo": 5.7567212007617545,
+      "primary_suspect_hi": 16.876880215677378,
+      "primary_suspect_signal": true,
+      "male_drug_total": 34903,
+      "male_a": 12,
+      "male_ror": 12.432655464680915,
+      "male_lo": 6.918612023081854,
+      "male_hi": 22.3413195287987,
+      "male_signal": true,
+      "female_drug_total": 45367,
+      "female_a": 2,
+      "female_ror": 5.465690599670541,
+      "female_lo": 1.3416859374099417,
+      "female_hi": 22.265846945520476,
+      "female_signal": false
+    },
+    {
+      "drug": "olanzapine",
+      "group": "Focus (Antipsychotic)",
+      "primary_suspect_drug_total": 83178,
+      "primary_suspect_a": 5,
+      "primary_suspect_ror": 3.8699958348114563,
+      "primary_suspect_lo": 1.5977234781725511,
+      "primary_suspect_hi": 9.373879752075938,
+      "primary_suspect_signal": true,
+      "male_drug_total": 39538,
+      "male_a": 5,
+      "male_ror": 4.382517637605085,
+      "male_lo": 1.8010693881680278,
+      "male_hi": 10.663920540815846,
+      "male_signal": true,
+      "female_drug_total": 35897,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    },
+    {
+      "drug": "quetiapine",
+      "group": "Focus (Antipsychotic)",
+      "primary_suspect_drug_total": 133336,
+      "primary_suspect_a": 7,
+      "primary_suspect_ror": 3.39529576846079,
+      "primary_suspect_lo": 1.6030579031289254,
+      "primary_suspect_hi": 7.191276954392465,
+      "primary_suspect_signal": true,
+      "male_drug_total": 51770,
+      "male_a": 6,
+      "male_ror": 4.031596164509102,
+      "male_lo": 1.7860969373630784,
+      "male_hi": 9.100159847808097,
+      "male_signal": true,
+      "female_drug_total": 72122,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    },
+    {
+      "drug": "risperidone",
+      "group": "Focus (Antipsychotic)",
+      "primary_suspect_drug_total": 110507,
+      "primary_suspect_a": 2,
+      "primary_suspect_ror": 1.1504514701224593,
+      "primary_suspect_lo": 0.2862546685365123,
+      "primary_suspect_hi": 4.623640172834799,
+      "primary_suspect_signal": false,
+      "male_drug_total": 65983,
+      "male_a": 2,
+      "male_ror": 1.0277403668155551,
+      "male_lo": 0.25500173436106277,
+      "male_hi": 4.142129716210491,
+      "male_signal": false,
+      "female_drug_total": 31785,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    },
+    {
+      "drug": "bupropion",
+      "group": "Active psych comparator",
+      "primary_suspect_drug_total": 106297,
+      "primary_suspect_a": 10,
+      "primary_suspect_ror": 6.163267280043086,
+      "primary_suspect_lo": 3.277700699787553,
+      "primary_suspect_hi": 11.589180051647725,
+      "primary_suspect_signal": true,
+      "male_drug_total": 26511,
+      "male_a": 2,
+      "male_ror": 2.575066796721329,
+      "male_lo": 0.6389026850449779,
+      "male_hi": 10.378683894730907,
+      "male_signal": false,
+      "female_drug_total": 67271,
+      "female_a": 6,
+      "female_ror": 11.662557262851621,
+      "female_lo": 5.066217152794315,
+      "female_hi": 26.847495440315416,
+      "female_signal": true
+    },
+    {
+      "drug": "lamotrigine",
+      "group": "Active psych comparator",
+      "primary_suspect_drug_total": 102379,
+      "primary_suspect_a": 0,
+      "primary_suspect_ror": null,
+      "primary_suspect_lo": null,
+      "primary_suspect_hi": null,
+      "primary_suspect_signal": false,
+      "male_drug_total": 29206,
+      "male_a": 0,
+      "male_ror": null,
+      "male_lo": null,
+      "male_hi": null,
+      "male_signal": false,
+      "female_drug_total": 58756,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    },
+    {
+      "drug": "lithium",
+      "group": "Active psych comparator",
+      "primary_suspect_drug_total": 30823,
+      "primary_suspect_a": 2,
+      "primary_suspect_ror": 4.143815952454114,
+      "primary_suspect_lo": 1.0310285768749627,
+      "primary_suspect_hi": 16.654446863014176,
+      "primary_suspect_signal": false,
+      "male_drug_total": 12264,
+      "male_a": 1,
+      "male_ror": 2.7740551770662676,
+      "male_lo": 0.38855135380278794,
+      "male_hi": 19.805315436666863,
+      "male_signal": false,
+      "female_drug_total": 15994,
+      "female_a": 1,
+      "female_ror": 7.672991100273037,
+      "female_lo": 1.066755860715839,
+      "female_hi": 55.1905029004122,
+      "female_signal": false
+    },
+    {
+      "drug": "buspirone",
+      "group": "Active psych comparator",
+      "primary_suspect_drug_total": 5879,
+      "primary_suspect_a": 0,
+      "primary_suspect_ror": null,
+      "primary_suspect_lo": null,
+      "primary_suspect_hi": null,
+      "primary_suspect_signal": false,
+      "male_drug_total": 1430,
+      "male_a": 0,
+      "male_ror": null,
+      "male_lo": null,
+      "male_hi": null,
+      "male_signal": false,
+      "female_drug_total": 3995,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    },
+    {
+      "drug": "metformin",
+      "group": "Non-psych comparator",
+      "primary_suspect_drug_total": 385207,
+      "primary_suspect_a": 6,
+      "primary_suspect_ror": 0.9889237706369773,
+      "primary_suspect_lo": 0.44033543536536024,
+      "primary_suspect_hi": 2.220966439640281,
+      "primary_suspect_signal": false,
+      "male_drug_total": 167905,
+      "male_a": 4,
+      "male_ror": 0.80305676965641,
+      "male_lo": 0.29801648314298446,
+      "male_hi": 2.1639748529666853,
+      "male_signal": false,
+      "female_drug_total": 188164,
+      "female_a": 2,
+      "female_ror": 1.2972421406855563,
+      "female_lo": 0.3184467397970048,
+      "female_hi": 5.284516879159058,
+      "female_signal": false
+    },
+    {
+      "drug": "atorvastatin",
+      "group": "Non-psych comparator",
+      "primary_suspect_drug_total": 215695,
+      "primary_suspect_a": 2,
+      "primary_suspect_ror": 0.5858196535326217,
+      "primary_suspect_lo": 0.14576419512586558,
+      "primary_suspect_hi": 2.3543824748508726,
+      "primary_suspect_signal": false,
+      "male_drug_total": 93412,
+      "male_a": 2,
+      "male_ror": 0.7225978252557848,
+      "male_lo": 0.17929122423339375,
+      "male_hi": 2.9122876442891585,
+      "male_signal": false,
+      "female_drug_total": 106853,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    },
+    {
+      "drug": "omeprazole",
+      "group": "Non-psych comparator",
+      "primary_suspect_drug_total": 361655,
+      "primary_suspect_a": 9,
+      "primary_suspect_ror": 1.6001015274083827,
+      "primary_suspect_lo": 0.8234305033003404,
+      "primary_suspect_hi": 3.1093393889985386,
+      "primary_suspect_signal": false,
+      "male_drug_total": 133651,
+      "male_a": 6,
+      "male_ror": 1.540039105958244,
+      "male_lo": 0.6822945099880177,
+      "male_hi": 3.476094872758567,
+      "male_signal": false,
+      "female_drug_total": 190437,
+      "female_a": 2,
+      "female_ror": 1.281435887537707,
+      "female_lo": 0.31456665122979893,
+      "female_hi": 5.220127204997237,
+      "female_signal": false
+    },
+    {
+      "drug": "amoxicillin",
+      "group": "Non-psych comparator",
+      "primary_suspect_drug_total": 88060,
+      "primary_suspect_a": 1,
+      "primary_suspect_ror": 0.7201387664372708,
+      "primary_suspect_lo": 0.1010733304309034,
+      "primary_suspect_hi": 5.1309266323258615,
+      "primary_suspect_signal": false,
+      "male_drug_total": 33831,
+      "male_a": 1,
+      "male_ror": 1.0019420296670518,
+      "male_lo": 0.14034533732229876,
+      "male_hi": 7.15298313408114,
+      "male_signal": false,
+      "female_drug_total": 46955,
+      "female_a": 0,
+      "female_ror": null,
+      "female_lo": null,
+      "female_hi": null,
+      "female_signal": false
+    }
+  ],
+  "faers_temporal_split": [
+    {
+      "drug": "mirtazapine",
+      "group": "Focus (NaSSA)",
+      "pre_drug_total": 31218,
+      "pre_a": 2,
+      "pre_ror": 5.773047559955758,
+      "pre_lo": 1.4229241025054986,
+      "pre_hi": 23.42224583224553,
+      "pre_signal": false,
+      "post_drug_total": 30721,
+      "post_a": 21,
+      "post_ror": 38.5971247807567,
+      "post_lo": 24.47013974931907,
+      "post_hi": 60.87983381389385,
+      "post_signal": true
+    },
+    {
+      "drug": "aripiprazole",
+      "group": "Focus (Antipsychotic)",
+      "pre_drug_total": 59206,
+      "pre_a": 0,
+      "pre_ror": null,
+      "pre_lo": null,
+      "pre_hi": null,
+      "pre_signal": false,
+      "post_drug_total": 35844,
+      "post_a": 14,
+      "post_ror": 21.088178840434292,
+      "post_lo": 12.216035783051087,
+      "post_hi": 36.40389523278467,
+      "post_signal": true
+    },
+    {
+      "drug": "olanzapine",
+      "group": "Focus (Antipsychotic)",
+      "pre_drug_total": 45787,
+      "pre_a": 2,
+      "pre_ror": 3.9293379238201434,
+      "pre_lo": 0.9685054122427282,
+      "pre_hi": 15.941776188754718,
+      "pre_signal": false,
+      "post_drug_total": 38038,
+      "post_a": 3,
+      "post_ror": 3.986806616410475,
+      "post_lo": 1.2733179578829743,
+      "post_hi": 12.482842088460636,
+      "post_signal": true
+    },
+    {
+      "drug": "quetiapine",
+      "group": "Focus (Antipsychotic)",
+      "pre_drug_total": 80080,
+      "pre_a": 1,
+      "pre_ror": 1.107133398477337,
+      "pre_lo": 0.15436736583361485,
+      "pre_hi": 7.940437121568485,
+      "pre_signal": false,
+      "post_drug_total": 54294,
+      "post_a": 6,
+      "post_ror": 5.673937828656522,
+      "post_lo": 2.513700613014897,
+      "post_hi": 12.807241370262853,
+      "post_signal": true
+    },
+    {
+      "drug": "risperidone",
+      "group": "Focus (Antipsychotic)",
+      "pre_drug_total": 77295,
+      "pre_a": 2,
+      "pre_ror": 2.3189863315735684,
+      "pre_lo": 0.5715920294271934,
+      "pre_hi": 9.40827955808649,
+      "pre_signal": false,
+      "post_drug_total": 33717,
+      "post_a": 0,
+      "post_ror": null,
+      "post_lo": null,
+      "post_hi": null,
+      "post_signal": false
+    },
+    {
+      "drug": "bupropion",
+      "group": "Active psych comparator",
+      "pre_drug_total": 58764,
+      "pre_a": 1,
+      "pre_ror": 1.5125193928719318,
+      "pre_lo": 0.21088931443405112,
+      "pre_hi": 10.847941347588227,
+      "pre_signal": false,
+      "post_drug_total": 47781,
+      "post_a": 9,
+      "post_ror": 9.851793788351813,
+      "post_lo": 5.037894490012796,
+      "post_hi": 19.265556482101083,
+      "post_signal": true
+    },
+    {
+      "drug": "lamotrigine",
+      "group": "Active psych comparator",
+      "pre_drug_total": 61840,
+      "pre_a": 0,
+      "pre_ror": null,
+      "pre_lo": null,
+      "pre_hi": null,
+      "pre_signal": false,
+      "post_drug_total": 41024,
+      "post_a": 0,
+      "post_ror": null,
+      "post_lo": null,
+      "post_hi": null,
+      "post_signal": false
+    },
+    {
+      "drug": "lithium",
+      "group": "Active psych comparator",
+      "pre_drug_total": 19562,
+      "pre_a": 0,
+      "pre_ror": null,
+      "pre_lo": null,
+      "pre_hi": null,
+      "pre_signal": false,
+      "post_drug_total": 11529,
+      "post_a": 2,
+      "post_ror": 8.74619638364585,
+      "post_lo": 2.1698820595559845,
+      "post_hi": 35.2535064495408,
+      "post_signal": false
+    },
+    {
+      "drug": "buspirone",
+      "group": "Active psych comparator",
+      "pre_drug_total": 2320,
+      "pre_a": 0,
+      "pre_ror": null,
+      "pre_lo": null,
+      "pre_hi": null,
+      "pre_signal": false,
+      "post_drug_total": 3568,
+      "post_a": 0,
+      "post_ror": null,
+      "post_lo": null,
+      "post_hi": null,
+      "post_signal": false
+    }
+  ],
+  "faers_case_audits": [
+    {
+      "drug": "mirtazapine",
+      "n": 35,
+      "primary_suspect": 28,
+      "no_ssri_snri_5ari": 23,
+      "ps_and_no_ssri_snri_5ari": 21,
+      "strict_monotherapy": 12,
+      "sex": {
+        "male": 28,
+        "unknown": 2,
+        "female": 5
+      },
+      "age_n": 31,
+      "age_median": 31.0,
+      "age_range": "17\u201369",
+      "serious": 34,
+      "disability": 14,
+      "hospitalization": 5,
+      "years": {
+        "2013": 1,
+        "2017": 1,
+        "2019": 1,
+        "2020": 1,
+        "2021": 6,
+        "2022": 8,
+        "2023": 8,
+        "2024": 3,
+        "2025": 4,
+        "2026": 2
+      },
+      "top_co_reactions": [
+        [
+          "ERECTILE DYSFUNCTION",
+          23
+        ],
+        [
+          "LOSS OF LIBIDO",
+          11
+        ],
+        [
+          "SEXUAL DYSFUNCTION",
+          10
+        ],
+        [
+          "ANHEDONIA",
+          9
+        ],
+        [
+          "FATIGUE",
+          8
+        ],
+        [
+          "COGNITIVE DISORDER",
+          8
+        ],
+        [
+          "ORGASMIC SENSATION DECREASED",
+          7
+        ],
+        [
+          "WEIGHT DECREASED",
+          6
+        ]
+      ],
+      "top_co_drugs": [
+        [
+          "escitalopram oxalate",
+          12
+        ],
+        [
+          "escitalopram",
+          12
+        ],
+        [
+          "escitslopram",
+          9
+        ],
+        [
+          "atorvastatin calcium",
+          8
+        ],
+        [
+          "sotalol hydrochloride",
+          8
+        ],
+        [
+          "atenolol",
+          8
+        ]
+      ]
+    },
+    {
+      "drug": "aripiprazole",
+      "n": 23,
+      "primary_suspect": 15,
+      "no_ssri_snri_5ari": 14,
+      "ps_and_no_ssri_snri_5ari": 11,
+      "strict_monotherapy": 3,
+      "sex": {
+        "male": 20,
+        "female": 3
+      },
+      "age_n": 21,
+      "age_median": 35.0,
+      "age_range": "21\u201346",
+      "serious": 23,
+      "disability": 13,
+      "hospitalization": 2,
+      "years": {
+        "2019": 6,
+        "2020": 2,
+        "2021": 7,
+        "2022": 1,
+        "2023": 1,
+        "2024": 2,
+        "2025": 2,
+        "2026": 2
+      },
+      "top_co_reactions": [
+        [
+          "ERECTILE DYSFUNCTION",
+          15
+        ],
+        [
+          "SEXUAL DYSFUNCTION",
+          9
+        ],
+        [
+          "ANORGASMIA",
+          8
+        ],
+        [
+          "EJACULATION DELAYED",
+          7
+        ],
+        [
+          "SUICIDAL IDEATION",
+          7
+        ],
+        [
+          "ANHEDONIA",
+          7
+        ],
+        [
+          "LIBIDO DECREASED",
+          6
+        ],
+        [
+          "ORGANIC ERECTILE DYSFUNCTION",
+          4
+        ]
+      ],
+      "top_co_drugs": [
+        [
+          "escitalopram",
+          8
+        ],
+        [
+          "escitalopram oxalate",
+          8
+        ],
+        [
+          "escitslopram",
+          8
+        ],
+        [
+          "omeprazole",
+          7
+        ],
+        [
+          "omeprazole magnesium",
+          7
+        ],
+        [
+          "methylphenidate hydrochloride",
+          6
+        ]
+      ]
+    },
+    {
+      "drug": "quetiapine",
+      "n": 13,
+      "primary_suspect": 6,
+      "no_ssri_snri_5ari": 7,
+      "ps_and_no_ssri_snri_5ari": 5,
+      "strict_monotherapy": 0,
+      "sex": {
+        "male": 11,
+        "unknown": 1,
+        "female": 1
+      },
+      "age_n": 11,
+      "age_median": 39.0,
+      "age_range": "27\u201366",
+      "serious": 11,
+      "disability": 5,
+      "hospitalization": 2,
+      "years": {
+        "2010": 1,
+        "2012": 1,
+        "2017": 1,
+        "2021": 1,
+        "2022": 1,
+        "2023": 5,
+        "2025": 2,
+        "2026": 1
+      },
+      "top_co_reactions": [
+        [
+          "ERECTILE DYSFUNCTION",
+          8
+        ],
+        [
+          "MUSCLE DISORDER",
+          4
+        ],
+        [
+          "DYSPNOEA",
+          4
+        ],
+        [
+          "ANXIETY",
+          4
+        ],
+        [
+          "DYSURIA",
+          3
+        ],
+        [
+          "CONSTIPATION",
+          3
+        ],
+        [
+          "APATHY",
+          3
+        ],
+        [
+          "PALPITATIONS",
+          3
+        ]
+      ],
+      "top_co_drugs": [
+        [
+          "ergocalciferol",
+          5
+        ],
+        [
+          "citalopram",
+          4
+        ],
+        [
+          "finasteride",
+          4
+        ],
+        [
+          "citalopram hydrobromide",
+          3
+        ],
+        [
+          "sertraline",
+          2
+        ],
+        [
+          "bupropion hydrochloride",
+          1
+        ]
+      ]
+    },
+    {
+      "drug": "olanzapine",
+      "n": 5,
+      "primary_suspect": 4,
+      "no_ssri_snri_5ari": 5,
+      "ps_and_no_ssri_snri_5ari": 4,
+      "strict_monotherapy": 1,
+      "sex": {
+        "male": 5
+      },
+      "age_n": 4,
+      "age_median": 33.5,
+      "age_range": "29\u201338",
+      "serious": 4,
+      "disability": 1,
+      "hospitalization": 0,
+      "years": {
+        "2018": 1,
+        "2019": 1,
+        "2021": 1,
+        "2025": 2
+      },
+      "top_co_reactions": [
+        [
+          "ERECTILE DYSFUNCTION",
+          5
+        ],
+        [
+          "SEXUAL DYSFUNCTION",
+          3
+        ],
+        [
+          "EJACULATION DISORDER",
+          2
+        ],
+        [
+          "DISTURBANCE IN SEXUAL AROUSAL",
+          2
+        ],
+        [
+          "PENILE SIZE REDUCED",
+          2
+        ],
+        [
+          "LIBIDO DECREASED",
+          2
+        ],
+        [
+          "ORGASM ABNORMAL",
+          2
+        ],
+        [
+          "LOSS OF LIBIDO",
+          2
+        ]
+      ],
+      "top_co_drugs": [
+        [
+          "tadalafil",
+          1
+        ],
+        [
+          "aripiprazole",
+          1
+        ],
+        [
+          "lithium carbonate",
+          1
+        ],
+        [
+          "bupropion",
+          1
+        ]
+      ]
+    }
+  ],
   "cellgemma_neg_control_free_hits": [
     {
       "context": "human_drg_sensory_neuron",
