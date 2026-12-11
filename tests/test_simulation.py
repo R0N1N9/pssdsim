@@ -133,6 +133,26 @@ class TestEvolutionAndReporting(unittest.TestCase):
             self.assertTrue(nov["has_novel_findings"])
             self.assertTrue((Path(tmp) / "novel_findings.md").exists())
 
+    def test_repurposing_and_synergy_modules(self):
+        from pssdsim.cohorts import build_cohort
+        from pssdsim.repurposing import all_translational_leads, SUBGROUP_BIOMARKERS
+        from pssdsim.synergy import compute_pairwise_synergy_matrix, discover_subgroup_precision_protocols
+
+        leads = all_translational_leads()
+        self.assertEqual(len(leads), 8)
+        self.assertEqual(len(SUBGROUP_BIOMARKERS), 4)
+
+        cohort = build_cohort(n_per_subgroup=1, seed=42)
+        syn = compute_pairwise_synergy_matrix(cohort)
+        self.assertEqual(len(syn["intervention_ids"]), 8)
+        self.assertGreaterEqual(len(syn["top_synergistic_pairs"]), 5)
+
+        prec = discover_subgroup_precision_protocols(seed=42, generations=4, population_size=10)
+        self.assertEqual(len(prec), 4)
+        for sg, info in prec.items():
+            self.assertGreater(len(info["stage_b_tests"]), 0)
+            self.assertIn("protocol", info)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,9 +10,14 @@ from .cohorts import SUBGROUPS, TRIGGER_DRUGS, make_trigger_drug
 from .evolution import EvolutionResult, ProtocolEvaluation
 from .interventions import INTERVENTION_CATALOG, open_targets_leads_for_intervention
 from .mechanisms import AXIS_METADATA
+from .repurposing import all_translational_leads
+from .synergy import compute_pairwise_synergy_matrix, discover_subgroup_precision_protocols
 
 
-def evolution_to_dict(result: EvolutionResult) -> Dict[str, Any]:
+def evolution_to_dict(
+    result: EvolutionResult,
+    include_translational: bool = True,
+) -> Dict[str, Any]:
     """Serialize an EvolutionResult into a JSON-friendly dictionary."""
     best = result.best_evaluation
     snap = load_atlas_snapshot()
@@ -58,6 +63,25 @@ def evolution_to_dict(result: EvolutionResult) -> Dict[str, Any]:
             "wd_C": ex.withdrawal_C_spike,
             "wd_I": ex.withdrawal_I_spike,
         }
+
+    synergy_data = (
+        compute_pairwise_synergy_matrix(
+            result.benchmark_cohort,
+            treatment_days=result.config.treatment_days,
+            post_washout_days=result.config.post_washout_days,
+        )
+        if include_translational
+        else {}
+    )
+    precision_subgroups = (
+        discover_subgroup_precision_protocols(
+            seed=result.config.seed,
+            generations=8,
+            population_size=16,
+        )
+        if include_translational
+        else {}
+    )
 
     return {
         "disclaimer": (
@@ -106,6 +130,9 @@ def evolution_to_dict(result: EvolutionResult) -> Dict[str, Any]:
         "best_protocol": best.summary_dict(),
         "pareto_front": [ev.summary_dict() for ev in result.pareto_front],
         "monotherapy_benchmarks": [ev.summary_dict() for ev in result.monotherapy_benchmarks],
+        "synergy_matrix": synergy_data,
+        "subgroup_precision_protocols": precision_subgroups,
+        "translational_leads": all_translational_leads(),
         "representative_trajectories": rep_trajectories,
         "axis_metadata": AXIS_METADATA,
         "subgroups": SUBGROUPS,
@@ -425,11 +452,26 @@ def render_html_dashboard(result: EvolutionResult) -> str:
 
   <div class="card" style="margin-bottom:20px;">
     <h2>
-      <span>Try It Yourself — Interactive Simulator Sandbox</span>
-      <button id="btn-apply-evolved">Load Top Computer-Found Strategy</button>
+      <span>Symptom Profile &amp; Precision Research Matcher</span>
+      <span class="badge">Tailored by Subgroup (pssdatlas Stage B/C)</span>
     </h2>
     <div style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
-      Pick a medication and a virtual patient type below, then click the pathway buttons to see what happens when you target 1 system vs. several systems together. Watch the bright <strong>green line (Overall Health)</strong>: does it stay high after Day 260 when everything stops, or fall back down?
+      Not everyone with PSSD has the exact same stuck systems. Click a symptom profile below to see <strong>why it gets stuck</strong>, <strong>objective biomarker tests</strong> researchers propose to confirm it, the <strong>gentlest computer-evolved strategy</strong> for that subgroup, and <strong>real research-stage leads</strong> (with safety caveats).
+    </div>
+    <div class="grid-4" id="sg-cards" style="margin-bottom:14px;"></div>
+    <div id="sg-detail" style="background:#0e1525;border:1px solid var(--border);border-radius:12px;padding:16px;"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h2>
+      <span>Try It Yourself — Interactive Simulator Sandbox</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-live-evolve" style="background:linear-gradient(135deg,#059669,#10b981);">⚡ Evolve Custom Strategy Now</button>
+        <button id="btn-apply-evolved">Load Top Computer-Found Strategy</button>
+      </div>
+    </h2>
+    <div style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
+      Pick any medication and virtual patient below, then either toggle pathway buttons manually OR click <strong>⚡ Evolve Custom Strategy Now</strong> to watch your browser evolve a brand-new strategy in real time. Watch the bright <strong>green line (Overall Health)</strong> after Day 260 when everything stops!
     </div>
     <div class="controls">
       <label>Trigger Medication (Real Lab/FDA Data)
@@ -496,6 +538,17 @@ def render_html_dashboard(result: EvolutionResult) -> str:
         <tbody></tbody>
       </table>
     </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h2>
+      <span>8×8 Pathway Synergy Map — Which Pairs Work Best Together?</span>
+      <span style="font-size:0.78rem;color:var(--muted)">Click any cell to test that pair in the Sandbox above</span>
+    </h2>
+    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+      Each box tests a 2-system combination across all virtual patients. Brighter green = higher health score 90 days after stopping (or stronger on-treatment synergy). Notice how some pairs boost each other far more than the sum of each target alone.
+    </div>
+    <div style="overflow-x:auto;"><table id="synergy-table"></table></div>
   </div>
 
   <div class="card" style="margin-bottom:20px;">
@@ -914,6 +967,213 @@ document.getElementById("btn-mode-toggle").onclick = () => {{
   applyMode();
 }};
 
+// --- Interactive Symptom Profile & Precision Research Matcher ---
+const SG_DATA = DATA.subgroup_precision_protocols || {{}};
+const TRANS_LEADS = DATA.translational_leads || {{}};
+let selectedSg = Object.keys(SG_DATA)[0] || "mixed_severe";
+
+function renderSubgroupMatcher() {{
+  const cardsEl = document.getElementById("sg-cards");
+  const detailEl = document.getElementById("sg-detail");
+  const keys = Object.keys(SG_DATA);
+  if (!keys.length) {{
+    detailEl.innerHTML = "<span style='color:var(--muted)'>Precision subgroup analysis not computed in this run.</span>";
+    return;
+  }}
+  cardsEl.innerHTML = keys.map(k => {{
+    const g = SG_DATA[k];
+    const active = k === selectedSg;
+    return `
+      <div class="card" data-sg="${{k}}" style="cursor:pointer;padding:14px;border-color:${{active ? 'var(--accent)' : 'var(--border)'}};background:${{active ? 'rgba(56,189,248,0.12)' : 'var(--panel-2)'}};">
+        <div style="font-weight:700;font-size:0.92rem;color:${{active ? '#e0f2fe' : 'var(--text)'}}">${{g.plain_title}}</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">${{g.protocol.num_steps}} steps · Lasting health <strong class="green">${{g.durable_health.toFixed(2)}}</strong> (${{(g.remission_rate*100).toFixed(0)}}%)</div>
+      </div>
+    `;
+  }}).join("");
+
+  cardsEl.querySelectorAll("[data-sg]").forEach(el => {{
+    el.onclick = () => {{ selectedSg = el.dataset.sg; renderSubgroupMatcher(); }};
+  }});
+
+  const g = SG_DATA[selectedSg];
+  const stepsHtml = g.protocol.steps.map(s => {{
+    const tl = TRANS_LEADS[s.intervention_id] || {{ leads: [] }};
+    const leadCards = (tl.leads || []).map(ld => `
+      <div style="margin-top:6px;padding:8px 10px;background:var(--panel);border:1px solid var(--border);border-radius:8px;font-size:0.81rem;">
+        <div><strong>${{ld.name}}</strong> <span class="badge" style="font-size:0.7rem;padding:2px 7px;margin-left:6px;">${{ld.readiness}}</span></div>
+        <div style="color:#cbd5e1;margin-top:3px;">${{ld.plain_english}}</div>
+        <div style="color:#fde68a;font-size:0.76rem;margin-top:3px;">⚠ ${{ld.safety_note}}</div>
+      </div>
+    `).join("");
+    return `
+      <div style="margin-bottom:10px;">
+        <div style="font-size:0.86rem;"><strong class="accent">${{s.axis}}</strong> · ${{s.name}} <span style="color:var(--muted)">(Days ${{Math.round(s.start_day)}}–${{Math.round(s.end_day)}}, intensity ${{s.intensity.toFixed(2)}})</span></div>
+        ${{leadCards}}
+      </div>
+    `;
+  }}).join("");
+
+  const testsHtml = (g.stage_b_tests || []).map(t => `<li>${{t}}</li>`).join("");
+  detailEl.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <div>
+        <div style="font-size:1.05rem;font-weight:700;">${{g.plain_title}}</div>
+        <div style="font-size:0.83rem;color:var(--muted);margin-top:2px;"><strong>Common symptoms:</strong> ${{g.plain_symptoms}}</div>
+      </div>
+      <button id="btn-load-sg-sandbox">Load This Subgroup &amp; Strategy Into Sandbox ↓</button>
+    </div>
+    <div style="font-size:0.85rem;color:#d6e2f5;margin-bottom:10px;"><strong>Why this profile gets stuck (Plain English):</strong> ${{g.why_stuck_plain}}</div>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--green);margin-bottom:6px;">Tailored ${{g.protocol.num_steps}}-Step Strategy &amp; Research Leads (Not Medical Advice)</div>
+        ${{stepsHtml}}
+      </div>
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--amber);margin-bottom:6px;">Objective Biomarker Tests Proposed in pssdatlas (Stage B)</div>
+        <ul style="margin:0;padding-left:18px;font-size:0.84rem;color:#cbd5e1;line-height:1.6;">${{testsHtml}}</ul>
+        <div style="margin-top:12px;padding:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:8px;font-size:0.81rem;color:#bae6fd;">
+          <strong>Simulation Outcome:</strong> Untreated baseline <code>${{g.baseline_health.toFixed(2)}}</code> → <strong>${{g.durable_health.toFixed(2)}}</strong> lasting health (+90d zero-tx) · <strong>${{(g.remission_rate*100).toFixed(0)}}%</strong> recovered · Burden <code>${{g.burden_score.toFixed(2)}}</code>.
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById("btn-load-sg-sandbox").onclick = () => {{
+    document.getElementById("sel-subgroup").value = selectedSg;
+    document.getElementById("rng-gain").value = SUBGROUP_PARAMS[selectedSg].g;
+    activeIvs.clear();
+    g.protocol.steps.forEach(s => activeIvs.add(s.intervention_id));
+    renderPills();
+    runSandbox();
+    document.getElementById("sandboxCanvas").scrollIntoView({{ behavior: "smooth", block: "center" }});
+  }};
+}}
+
+// --- 8x8 Pathway Synergy Heatmap ---
+function renderSynergyHeatmap() {{
+  const tbl = document.getElementById("synergy-table");
+  const syn = DATA.synergy_matrix;
+  if (!syn || !syn.intervention_ids) {{
+    tbl.innerHTML = "<tr><td style='color:var(--muted)'>Synergy matrix not computed.</td></tr>";
+    return;
+  }}
+  const ids = syn.intervention_ids;
+  const lbl = syn.labels;
+  let html = "<thead><tr><th>System</th>" + ids.map(id => `<th style='text-align:center'>${{lbl[id]}}</th>`).join("") + "</tr></thead><tbody>";
+  ids.forEach((a, i) => {{
+    html += `<tr><td><strong>${{lbl[a]}}</strong></td>`;
+    ids.forEach((b, j) => {{
+      const cell = syn.matrix[a][b];
+      const val = cell.durable;
+      const endV = cell.end_tx;
+      const boost = Math.max(0, Math.min(1, (endV - 0.30) / 0.55));
+      const bg = val >= 0.85
+        ? `rgba(52,211,153,0.45)`
+        : `rgba(56,189,248,${{(0.06 + 0.35 * boost).toFixed(2)}})`;
+      const synTag = (i !== j && cell.synergy_end_tx > 0.015) ? `<div style="font-size:0.68rem;color:#a7f3d0">+${{cell.synergy_end_tx.toFixed(2)}} syn</div>` : "";
+      html += `<td data-a="${{a}}" data-b="${{b}}" style="cursor:pointer;text-align:center;background:${{bg}};border:1px solid var(--border);padding:6px;">
+        <div style="font-weight:600;font-size:0.8rem;">${{endV.toFixed(2)}} → ${{val.toFixed(2)}}</div>${{synTag}}
+      </td>`;
+    }});
+    html += "</tr>";
+  }});
+  html += "</tbody>";
+  tbl.innerHTML = html;
+  tbl.querySelectorAll("td[data-a]").forEach(td => {{
+    td.onclick = () => {{
+      activeIvs.clear();
+      activeIvs.add(td.dataset.a);
+      activeIvs.add(td.dataset.b);
+      renderPills();
+      runSandbox();
+      document.getElementById("sandboxCanvas").scrollIntoView({{ behavior: "smooth", block: "center" }});
+    }};
+  }});
+}}
+
+// --- Live In-Browser Custom Evolution ---
+document.getElementById("btn-live-evolve").onclick = () => {{
+  const btn = document.getElementById("btn-live-evolve");
+  btn.textContent = "⏳ Evolving...";
+  setTimeout(() => {{
+    const drug = DRUGS[document.getElementById("sel-drug").value];
+    const sg = SUBGROUP_PARAMS[document.getElementById("sel-subgroup").value];
+    const g = parseFloat(document.getElementById("rng-gain").value);
+    const ivInt = parseFloat(document.getElementById("rng-int").value);
+    const allIds = Object.keys(IV_SPECS);
+
+    function evalSubset(subset) {{
+      let y = [1, 1, 1, 1, 0, 0, 0, 0];
+      const set = new Set(subset);
+      for (let t = 0; t < 350; t += 2) {{
+        const [N, P, R, V, I, H, C, E] = y;
+        const onD = (t <= 90) ? 1.0 : 0.0;
+        const dtPost = t - 90;
+        const wd = (t > 90 && dtPost <= 60) ? Math.max(0, (dtPost/5)*Math.exp(1 - dtPost/5)) : 0.0;
+        let bN=0, bP=0, bR=0, bV=0, sI=0, sH=0, sC=0, rE=0;
+        if (t >= 180 && t <= 260) {{
+          const taper = (t > 246) ? (260 - t) / 14 : 1.0;
+          const lvl = ivInt * Math.max(0, taper);
+          set.forEach(id => {{
+            const sp = IV_SPECS[id];
+            bN += lvl*(sp.bN||0); bP += lvl*(sp.bP||0); bR += lvl*(sp.bR||0); bV += lvl*(sp.bV||0);
+            sI += lvl*(sp.sI||0); sH += lvl*(sp.sH||0); sC += lvl*(sp.sC||0);
+            if (sp.rE) rE += lvl*sp.rE*Math.max(0.25, Math.min(1.0, 1.15 - 0.55*(I+H+C)/3));
+          }});
+        }}
+        const hI = hill(I, 0.48, 2.5), hH = hill(H, 0.48, 2.5), hC = hill(C, 0.48, 2.5), hE = hill(E, 0.50, 2.5);
+        const hNdef = hill(1-N, 0.48, 2.5), hRdef = hill(1-R, 0.52, 2.2);
+        const dN = 0.060*(1-N) + bN*(1-N) - (onD*drug.suppress_N + g*sg.srd*(0.052*hI + 0.036*hE + 0.018*hH))*N;
+        const dP = 0.028*(0.5+0.5*N)*(1-P) + bP*(1-P) - (onD*drug.stress_P + g*sg.neu*(0.030*hI + 0.022*hNdef + 0.016*hE))*P;
+        const dR = 0.055*(1-R) + bR*(1-R) - (onD*drug.suppress_R + g*sg.rew*(0.048*hC + 0.036*hI + 0.028*hE))*R;
+        const dV = 0.035*(1-V) + bV*(1-V) - (onD*drug.stress_V + g*sg.vas*(0.030*hH + 0.018*hRdef + 0.014*hI + 0.012*hE))*V;
+        const dI = (onD*drug.induce_I + wd*drug.wd_I + g*sg.gut*(0.052*hI*(0.35+0.65*hNdef) + 0.046*hNdef + 0.028*hH + 0.030*hE))*(1-I) - (0.065*(0.55+0.45*N)+sI)*I;
+        const dH = (onD*drug.induce_H + wd*drug.wd_H + g*(0.054*hC + 0.044*hNdef + 0.030*hI + 0.028*hE))*(1-H) - (0.075*(0.55+0.45*N)+sH)*H;
+        const dC = (onD*drug.induce_C + wd*drug.wd_C + g*sg.htr*(0.044*hC*(0.4+0.6*hE) + 0.038*hE + 0.026*hH + 0.018*hRdef))*(1-C) - (0.055+sC)*C;
+        const load = 0.34*hI + 0.28*hC + 0.24*hNdef + 0.14*hH;
+        const dE = g*sg.epi*(0.042*load + 0.020*hE*load)*(1-E) - (0.022/Math.max(0.5, sg.epi) + rE)*E;
+        y = [clamp(N+2*dN), clamp(P+2*dP), clamp(R+2*dR), clamp(V+2*dV), clamp(I+2*dI), clamp(H+2*dH), clamp(C+2*dC), clamp(E+2*dE)];
+      }}
+      const dur = hIndex(y);
+      return dur - 0.06 * subset.length;
+    }}
+
+    // Fast evolutionary search over 2-to-4-pathway combinations in-browser
+    let pop = [];
+    for (let i = 0; i < 24; i++) {{
+      const k = 2 + (i % 3);
+      const sh = allIds.slice().sort(() => Math.random() - 0.5).slice(0, k);
+      pop.push(sh);
+    }}
+    let bestSub = pop[0], bestScore = -999;
+    for (let gen = 0; gen < 8; gen++) {{
+      const scored = pop.map(s => ({{ s, sc: evalSubset(s) }})).sort((a, b) => b.sc - a.sc);
+      if (scored[0].sc > bestScore) {{ bestScore = scored[0].sc; bestSub = scored[0].s; }}
+      const elites = scored.slice(0, 6).map(x => x.s);
+      const next = elites.slice();
+      while (next.length < 24) {{
+        const p1 = elites[Math.floor(Math.random()*elites.length)];
+        const p2 = elites[Math.floor(Math.random()*elites.length)];
+        let child = Array.from(new Set(p1.concat(p2))).sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random()*3));
+        if (Math.random() < 0.5) {{
+          const cand = allIds[Math.floor(Math.random()*allIds.length)];
+          if (!child.includes(cand) && child.length < 4) child.push(cand);
+          else if (child.length > 2) child.pop();
+        }}
+        next.push(child);
+      }}
+      pop = next;
+    }}
+
+    activeIvs.clear();
+    bestSub.forEach(id => activeIvs.add(id));
+    renderPills();
+    runSandbox();
+    btn.textContent = "⚡ Evolve Custom Strategy Now";
+  }}, 20);
+}};
+
+renderSubgroupMatcher();
+renderSynergyHeatmap();
 renderPills();
 applyMode();
 runSandbox();

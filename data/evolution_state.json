@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2026-12-11T06:32:15.063069+00:00",
-  "run_count": 3,
-  "total_generations": 50,
+  "updated_utc": "2026-12-11T06:40:10.395001+00:00",
+  "run_count": 4,
+  "total_generations": 62,
   "atlas_commit_sha": "39038f41ab5fe7abde7b78748b7c7830d3fd7482",
   "best_record": {
     "best_fitness": 0.8339,
-    "best_durable_health": 0.9988,
+    "best_durable_health": 0.999,
     "best_remission_rate": 1.0,
     "lowest_remission_burden": 1.8895,
     "min_remission_steps": 4,
@@ -19,18 +19,11 @@
     "name": "Best Evolved Protocol",
     "steps": [
       {
-        "intervention_id": "plasticity_reset",
-        "start_day": 25.0,
+        "intervention_id": "htr2c_antagonist",
+        "start_day": 35.0,
         "duration_days": 60.0,
-        "intensity": 0.79,
-        "taper_days": 12.0
-      },
-      {
-        "intervention_id": "neurosteroid_mod",
-        "start_day": 30.0,
-        "duration_days": 85.0,
-        "intensity": 0.75,
-        "taper_days": 14.0
+        "intensity": 0.82,
+        "taper_days": 26.0
       },
       {
         "intervention_id": "gut_ppara_butyrate",
@@ -40,196 +33,118 @@
         "taper_days": 0.0
       },
       {
-        "intervention_id": "htr2c_antagonist",
-        "start_day": 35.0,
-        "duration_days": 60.0,
-        "intensity": 0.82,
-        "taper_days": 26.0
+        "intervention_id": "plasticity_reset",
+        "start_day": 15.0,
+        "duration_days": 65.0,
+        "intensity": 1.0,
+        "taper_days": 20.0
+      },
+      {
+        "intervention_id": "neurosteroid_mod",
+        "start_day": 30.0,
+        "duration_days": 85.0,
+        "intensity": 0.75,
+        "taper_days": 14.0
       }
     ]
   },
   "population": [
     {
-      "name": "Gen18-P22",
+      "name": "Gen10-P20",
       "steps": [
         {
           "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        }
-      ]
-    },
-    {
-      "name": "Gen18-P22",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        }
-      ]
-    },
-    {
-      "name": "Gen18-P22",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        }
-      ]
-    },
-    {
-      "name": "Gen08-P08",
-      "steps": [
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P04",
-      "steps": [
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 120.0,
-          "intensity": 0.71,
-          "taper_days": 10.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 20.0,
-          "duration_days": 80.0,
-          "intensity": 0.94,
-          "taper_days": 8.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P05",
-      "steps": [
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 25.0,
+          "start_day": 15.0,
           "duration_days": 75.0,
-          "intensity": 0.64,
-          "taper_days": 24.0
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
         },
         {
           "intervention_id": "gut_ppara_butyrate",
-          "start_day": 25.0,
-          "duration_days": 95.0,
-          "intensity": 0.73,
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
           "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        }
+      ]
+    },
+    {
+      "name": "Gen07-P06",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Gen11-P16",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
         }
       ]
     },
@@ -237,214 +152,18 @@
       "name": "Gen10-P06",
       "steps": [
         {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
           "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P07",
-      "steps": [
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "peripheral_neuromod",
-          "start_day": 5.0,
-          "duration_days": 35.0,
-          "intensity": 0.88,
-          "taper_days": 12.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P08",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "reward_da_mod",
-          "start_day": 35.0,
-          "duration_days": 40.0,
-          "intensity": 0.61,
-          "taper_days": 16.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P09",
-      "steps": [
-        {
-          "intervention_id": "peripheral_neuromod",
-          "start_day": 5.0,
-          "duration_days": 100.0,
-          "intensity": 0.88,
-          "taper_days": 4.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P10",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P11",
-      "steps": [
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 40.0,
-          "duration_days": 65.0,
-          "intensity": 0.82,
-          "taper_days": 20.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 20.0,
+          "start_day": 15.0,
           "duration_days": 75.0,
-          "intensity": 0.81,
-          "taper_days": 22.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "reward_da_mod",
-          "start_day": 40.0,
-          "duration_days": 30.0,
-          "intensity": 0.49,
-          "taper_days": 6.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P12",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 40.0,
-          "duration_days": 80.0,
-          "intensity": 0.87,
-          "taper_days": 10.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 55.0,
-          "duration_days": 55.0,
-          "intensity": 0.44,
-          "taper_days": 12.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P13",
-      "steps": [
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 35.0,
-          "duration_days": 85.0,
-          "intensity": 0.63,
-          "taper_days": 10.0
+          "intensity": 0.9,
+          "taper_days": 20.0
         },
         {
           "intervention_id": "htr2c_antagonist",
-          "start_day": 50.0,
-          "duration_days": 40.0,
+          "start_day": 35.0,
+          "duration_days": 60.0,
           "intensity": 0.82,
-          "taper_days": 20.0
+          "taper_days": 26.0
         },
         {
           "intervention_id": "plasticity_reset",
@@ -452,207 +171,242 @@
           "duration_days": 70.0,
           "intensity": 0.93,
           "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 55.0,
+          "duration_days": 40.0,
+          "intensity": 0.4,
+          "taper_days": 10.0
         }
       ]
     },
     {
-      "name": "Gen10-P14",
+      "name": "Gen12-P04",
       "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 30.0,
+          "duration_days": 65.0,
+          "intensity": 0.62,
+          "taper_days": 30.0
+        },
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 20.0,
+          "duration_days": 45.0,
+          "intensity": 0.28,
+          "taper_days": 12.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P05",
+      "steps": [
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 30.0,
+          "duration_days": 40.0,
+          "intensity": 0.75,
+          "taper_days": 20.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P06",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
         {
           "intervention_id": "gut_ppara_butyrate",
           "start_day": 0.0,
-          "duration_days": 80.0,
-          "intensity": 0.93,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 30.0,
+          "duration_days": 65.0,
+          "intensity": 0.36,
+          "taper_days": 16.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P07",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 45.0,
+          "duration_days": 75.0,
+          "intensity": 0.75,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
           "taper_days": 0.0
         },
         {
           "intervention_id": "htr2c_antagonist",
           "start_day": 45.0,
+          "duration_days": 50.0,
+          "intensity": 0.81,
+          "taper_days": 22.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P08",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P09",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 30.0,
           "duration_days": 65.0,
-          "intensity": 0.69,
+          "intensity": 0.62,
           "taper_days": 30.0
         }
       ]
     },
     {
-      "name": "Gen10-P15",
+      "name": "Gen12-P10",
       "steps": [
         {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 85.0,
-          "intensity": 0.92,
-          "taper_days": 4.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P16",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
+          "intervention_id": "vascular_rehab",
           "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 40.0,
-          "duration_days": 55.0,
-          "intensity": 0.87,
-          "taper_days": 20.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P17",
-      "steps": [
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 20.0,
-          "duration_days": 40.0,
-          "intensity": 0.65,
-          "taper_days": 20.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P18",
-      "steps": [
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "sleep_autonomic_reset",
-          "start_day": 55.0,
-          "duration_days": 25.0,
-          "intensity": 0.99,
-          "taper_days": 8.0
-        },
-        {
-          "intervention_id": "reward_da_mod",
-          "start_day": 40.0,
-          "duration_days": 30.0,
+          "duration_days": 65.0,
           "intensity": 0.36,
-          "taper_days": 12.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P19",
-      "steps": [
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
+          "taper_days": 16.0
         },
         {
           "intervention_id": "gut_ppara_butyrate",
           "start_day": 15.0,
-          "duration_days": 95.0,
-          "intensity": 0.88,
+          "duration_days": 100.0,
+          "intensity": 1.0,
           "taper_days": 0.0
         },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 40.0,
-          "duration_days": 80.0,
-          "intensity": 0.59,
-          "taper_days": 4.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P20",
-      "steps": [
         {
           "intervention_id": "htr2c_antagonist",
           "start_day": 25.0,
-          "duration_days": 85.0,
-          "intensity": 0.83,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 20.0,
-          "duration_days": 75.0,
-          "intensity": 0.81,
-          "taper_days": 22.0
+          "duration_days": 65.0,
+          "intensity": 0.65,
+          "taper_days": 32.0
         },
         {
           "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
         }
       ]
     },
     {
-      "name": "Gen10-P21",
+      "name": "Gen12-P11",
       "steps": [
         {
           "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
+          "taper_days": 20.0
         },
         {
           "intervention_id": "htr2c_antagonist",
@@ -669,131 +423,367 @@
           "taper_days": 16.0
         },
         {
+          "intervention_id": "sleep_autonomic_reset",
+          "start_day": 50.0,
+          "duration_days": 70.0,
+          "intensity": 0.23,
+          "taper_days": 28.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P12",
+      "steps": [
+        {
           "intervention_id": "gut_ppara_butyrate",
           "start_day": 0.0,
-          "duration_days": 80.0,
+          "duration_days": 120.0,
+          "intensity": 0.89,
+          "taper_days": 6.0
+        },
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P13",
+      "steps": [
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 20.0,
+          "duration_days": 45.0,
+          "intensity": 0.28,
+          "taper_days": 12.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 45.0,
+          "duration_days": 50.0,
+          "intensity": 0.81,
+          "taper_days": 22.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P14",
+      "steps": [
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 0.0,
+          "duration_days": 30.0,
+          "intensity": 0.97,
+          "taper_days": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P15",
+      "steps": [
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 90.0,
+          "intensity": 0.79,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "peripheral_neuromod",
+          "start_day": 45.0,
+          "duration_days": 25.0,
+          "intensity": 0.44,
+          "taper_days": 8.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P16",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "reward_da_mod",
+          "start_day": 40.0,
+          "duration_days": 45.0,
+          "intensity": 0.99,
+          "taper_days": 10.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P17",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 30.0,
+          "duration_days": 85.0,
+          "intensity": 0.86,
+          "taper_days": 12.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 30.0,
+          "duration_days": 65.0,
+          "intensity": 0.36,
+          "taper_days": 16.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P18",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 25.0,
+          "duration_days": 40.0,
+          "intensity": 0.79,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "sleep_autonomic_reset",
+          "start_day": 75.0,
+          "duration_days": 45.0,
+          "intensity": 0.2,
+          "taper_days": 22.5
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P19",
+      "steps": [
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 30.0,
+          "duration_days": 70.0,
+          "intensity": 0.93,
+          "taper_days": 16.0
+        },
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.85,
+          "taper_days": 18.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P20",
+      "steps": [
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "htr2c_antagonist",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "plasticity_reset",
+          "start_day": 40.0,
+          "duration_days": 50.0,
+          "intensity": 0.89,
+          "taper_days": 20.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "vascular_rehab",
+          "start_day": 50.0,
+          "duration_days": 45.0,
+          "intensity": 0.6,
+          "taper_days": 6.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P21",
+      "steps": [
+        {
+          "intervention_id": "peripheral_neuromod",
+          "start_day": 35.0,
+          "duration_days": 60.0,
+          "intensity": 0.82,
+          "taper_days": 26.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Gen12-P22",
+      "steps": [
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "neurosteroid_mod",
+          "start_day": 10.0,
+          "duration_days": 70.0,
           "intensity": 1.0,
           "taper_days": 8.0
         }
       ]
     },
     {
-      "name": "Gen10-P22",
+      "name": "Gen12-P23",
       "steps": [
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
         {
           "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "peripheral_neuromod",
-          "start_day": 55.0,
-          "duration_days": 40.0,
-          "intensity": 0.95,
-          "taper_days": 14.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P23",
-      "steps": [
-        {
-          "intervention_id": "plasticity_reset",
-          "start_day": 30.0,
-          "duration_days": 70.0,
-          "intensity": 0.93,
-          "taper_days": 16.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 40.0,
-          "duration_days": 65.0,
-          "intensity": 0.85,
+          "start_day": 15.0,
+          "duration_days": 75.0,
+          "intensity": 0.9,
           "taper_days": 20.0
         },
         {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 90.0,
-          "intensity": 0.43,
-          "taper_days": 12.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P24",
-      "steps": [
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
-          "intervention_id": "neurosteroid_mod",
-          "start_day": 30.0,
-          "duration_days": 85.0,
-          "intensity": 0.75,
-          "taper_days": 14.0
-        },
-        {
-          "intervention_id": "htr2c_antagonist",
-          "start_day": 35.0,
-          "duration_days": 60.0,
-          "intensity": 0.82,
-          "taper_days": 26.0
-        },
-        {
-          "intervention_id": "peripheral_neuromod",
-          "start_day": 65.0,
-          "duration_days": 45.0,
-          "intensity": 0.42,
-          "taper_days": 6.0
-        }
-      ]
-    },
-    {
-      "name": "Gen10-P25",
-      "steps": [
-        {
-          "intervention_id": "gut_ppara_butyrate",
-          "start_day": 0.0,
-          "duration_days": 90.0,
-          "intensity": 0.79,
-          "taper_days": 0.0
-        },
-        {
           "intervention_id": "htr2c_antagonist",
           "start_day": 35.0,
           "duration_days": 60.0,
@@ -806,44 +796,25 @@
           "duration_days": 70.0,
           "intensity": 0.93,
           "taper_days": 16.0
+        },
+        {
+          "intervention_id": "gut_ppara_butyrate",
+          "start_day": 0.0,
+          "duration_days": 110.0,
+          "intensity": 0.98,
+          "taper_days": 0.0
+        },
+        {
+          "intervention_id": "peripheral_neuromod",
+          "start_day": 60.0,
+          "duration_days": 60.0,
+          "intensity": 0.29,
+          "taper_days": 22.0
         }
       ]
     }
   ],
   "adversarial_patients": [
-    {
-      "patient_id": "ADV-002",
-      "subgroup": "mixed_severe",
-      "trigger_key": "ssri_paroxetine",
-      "params": {
-        "feedback_gain": 1.4429130852107592,
-        "srd5a_vulnerability": 1.2682515379166808,
-        "neuropathy_vulnerability": 1.4022094746305316,
-        "reward_vulnerability": 1.347698446388259,
-        "vascular_vulnerability": 1.318368755080869,
-        "gut_vulnerability": 1.2624753004852791,
-        "htr2c_risk": 1.2755060347942513,
-        "epigenetic_stickiness": 1.2931859742383003,
-        "k_rec_N": 0.06,
-        "k_rec_P": 0.028,
-        "k_rec_R": 0.055,
-        "k_rec_V": 0.035,
-        "k_clear_I": 0.065,
-        "k_clear_H": 0.075,
-        "k_clear_C": 0.055,
-        "k_clear_E": 0.022
-      },
-      "locked_state": {
-        "N": 0.2828561829605742,
-        "P": 0.1448908678366105,
-        "R": 0.2461278075088223,
-        "V": 0.2475369881001136,
-        "I": 0.8232661551276405,
-        "H": 0.7711009320906415,
-        "C": 0.7524306246018978,
-        "E": 0.8283732374496421
-      }
-    },
     {
       "patient_id": "ADV-003",
       "subgroup": "mixed_severe",
@@ -1007,6 +978,39 @@
         "H": 0.8099191790143958,
         "C": 0.7929548151196659,
         "E": 0.8861837258046367
+      }
+    },
+    {
+      "patient_id": "ADV-007",
+      "subgroup": "mixed_severe",
+      "trigger_key": "ssri_paroxetine",
+      "params": {
+        "feedback_gain": 1.7796237315606624,
+        "srd5a_vulnerability": 1.449000842037167,
+        "neuropathy_vulnerability": 1.4313656523701404,
+        "reward_vulnerability": 1.3533185125379852,
+        "vascular_vulnerability": 1.402803117988532,
+        "gut_vulnerability": 1.3771312396683386,
+        "htr2c_risk": 1.2930487043023424,
+        "epigenetic_stickiness": 1.5854312853699546,
+        "k_rec_N": 0.06,
+        "k_rec_P": 0.028,
+        "k_rec_R": 0.055,
+        "k_rec_V": 0.035,
+        "k_clear_I": 0.065,
+        "k_clear_H": 0.075,
+        "k_clear_C": 0.055,
+        "k_clear_E": 0.022
+      },
+      "locked_state": {
+        "N": 0.21278970626690893,
+        "P": 0.10879703949922509,
+        "R": 0.202857642123562,
+        "V": 0.1948774962186714,
+        "I": 0.8737643123880596,
+        "H": 0.8195784091008915,
+        "C": 0.7990706336211554,
+        "E": 0.9038979018722113
       }
     }
   ],
@@ -1508,6 +1512,126 @@
       "best_durable_health": 0.9982,
       "best_remission_rate": 1.0,
       "best_burden": 2.1606,
+      "cohort_size": 19,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 51,
+      "best_fitness": 0.8117,
+      "mean_fitness": 0.4003,
+      "best_durable_health": 0.9982,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.1606,
+      "cohort_size": 18,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 52,
+      "best_fitness": 0.8117,
+      "mean_fitness": 0.524,
+      "best_durable_health": 0.9982,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.1606,
+      "cohort_size": 18,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 53,
+      "best_fitness": 0.8117,
+      "mean_fitness": 0.4459,
+      "best_durable_health": 0.9982,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.1606,
+      "cohort_size": 18,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 54,
+      "best_fitness": 0.8117,
+      "mean_fitness": 0.4859,
+      "best_durable_health": 0.9982,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.1606,
+      "cohort_size": 18,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 55,
+      "best_fitness": 0.815,
+      "mean_fitness": 0.5005,
+      "best_durable_health": 0.9986,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.1376,
+      "cohort_size": 18,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 56,
+      "best_fitness": 0.815,
+      "mean_fitness": 0.3899,
+      "best_durable_health": 0.9986,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.1376,
+      "cohort_size": 19,
+      "adversarial_added": 1
+    },
+    {
+      "generation": 57,
+      "best_fitness": 0.6516,
+      "mean_fitness": 0.4812,
+      "best_durable_health": 0.9549,
+      "best_remission_rate": 0.9474,
+      "best_burden": 2.1376,
+      "cohort_size": 19,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 58,
+      "best_fitness": 0.7986,
+      "mean_fitness": 0.4044,
+      "best_durable_health": 0.9986,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.3288,
+      "cohort_size": 19,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 59,
+      "best_fitness": 0.7986,
+      "mean_fitness": 0.4182,
+      "best_durable_health": 0.9986,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.3288,
+      "cohort_size": 19,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 60,
+      "best_fitness": 0.7986,
+      "mean_fitness": 0.4022,
+      "best_durable_health": 0.9986,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.3288,
+      "cohort_size": 19,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 61,
+      "best_fitness": 0.7994,
+      "mean_fitness": 0.4637,
+      "best_durable_health": 0.9983,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.3058,
+      "cohort_size": 19,
+      "adversarial_added": 0
+    },
+    {
+      "generation": 62,
+      "best_fitness": 0.7994,
+      "mean_fitness": 0.4341,
+      "best_durable_health": 0.9983,
+      "best_remission_rate": 1.0,
+      "best_burden": 2.3058,
       "cohort_size": 19,
       "adversarial_added": 0
     }
