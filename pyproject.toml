@@ -11,6 +11,9 @@ requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = []
 
+[project.optional-dependencies]
+chem = ["rdkit"]
+
 [project.scripts]
 pssdsim = "pssdsim.cli:main"
 

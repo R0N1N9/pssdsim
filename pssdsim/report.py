@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 from typing import Dict, List
 
@@ -74,6 +75,66 @@ def render_html_dashboard(results: Dict[str, object]) -> str:
     model_js = (WEB_DIR / "model.js").read_text(encoding="utf-8")
     data = json.dumps(page_data(results), separators=(",", ":")).replace("</", "<\\/")
     return template.replace("/*__MODEL_JS__*/", model_js).replace("__DATA_JSON__", data)
+
+
+# Ideas shown on the evidence page, in order. Papers and compounds are grouped by axis.
+_IDEA_ORDER = ("H1", "H2", "H3", "H4", "H5", "H6", "H6a", "Contrary")
+_IDEA_FALLBACK = {
+    "H6": ("Sleep and the stress response", "Autonomic hyperarousal and loss of sleep-related erections"),
+    "H6a": ("Serotonin 2C receptor rebound", "Overactive 5-HT2C signalling after withdrawal"),
+}
+_IDEA_SHORT = {
+    "H1": "Brain steroids", "H2": "Sensory nerves", "H3": "Reward circuits", "H4": "Blood flow and tissue",
+    "H5": "Gut and inflammation", "H6": "Sleep and stress", "H6a": "Serotonin 2C", "Contrary": "Evidence against",
+}
+
+
+def _inline_svg(svg: str) -> str:
+    """RDKit SVG without its XML header or background, safe to inline."""
+    svg = svg[svg.index("<svg"):] if "<svg" in svg else ""
+    svg = re.sub(r"<rect[^>]*>\s*</rect>", "", svg, count=1)
+    svg = re.sub(r"\swidth='[^']*' height='[^']*'", "", svg, count=1)
+    return re.sub(r"<!--.*?-->", "", svg, flags=re.S).replace("\n", " ")
+
+
+def workbench_data(bundle: Dict[str, object]) -> Dict[str, object]:
+    """Group verified papers and compounds by idea for the evidence page."""
+    tester = {h["axis"]: h for h in bundle.get("hypothesis_stress_tester", [])}
+    molecules = bundle.get("molecules", [])
+    ideas = []
+    for axis in _IDEA_ORDER:
+        h = tester.get(axis)
+        mols = [m for m in molecules if m.get("axis") == axis and m.get("chemistry_gate_passed")]
+        if not h and not mols:
+            continue
+        title, subtitle = (h["title"], h["subtitle"]) if h else _IDEA_FALLBACK.get(axis, (axis, ""))
+        ideas.append({
+            "axis": axis,
+            "short": _IDEA_SHORT.get(axis, axis),
+            "title": title,
+            "subtitle": subtitle,
+            "strongest_tier": h["strongest_tier"] if h and h["citations"] else "",
+            "citations": [c for c in h["citations"] if c.get("citation_gate_passed")] if h else [],
+            "missing": h["missing_experiments"] if h else [],
+            "molecules": [
+                {**{k: v for k, v in m.items() if k not in ("svg_2d", "sdf_block", "cns_components")},
+                 "svg": _inline_svg(m.get("svg_2d", ""))}
+                for m in mols
+            ],
+        })
+    return {
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "scoreboard": bundle.get("scoreboard", {}),
+        "ideas": ideas,
+        "bibtex": bundle.get("bibtex", ""),
+        "sdf": bundle.get("sdf", ""),
+    }
+
+
+def render_workbench_page(bundle: Dict[str, object]) -> str:
+    template = (WEB_DIR / "workbench.html").read_text(encoding="utf-8")
+    data = json.dumps(workbench_data(bundle), separators=(",", ":")).replace("</", "<\\/")
+    return template.replace("__DATA_JSON__", data)
 
 
 def _pct(x: float, digits: int = 0) -> str:

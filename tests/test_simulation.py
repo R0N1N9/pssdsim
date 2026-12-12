@@ -134,6 +134,36 @@ class TestAnalysis(unittest.TestCase):
         self.assertEqual(cli_main(["simulate", "--drug", "finasteride", "--gain", "1.1"]), 0)
 
 
+class TestEvidencePage(unittest.TestCase):
+    def test_cached_workbench_passes_its_checks_and_renders(self):
+        from pssdsim.report import render_workbench_page, workbench_data
+        from pssdsim.verifier import load_verified_workbench
+
+        wb = load_verified_workbench()
+        self.assertTrue(wb["scoreboard"]["all_gates_green"])
+        data = workbench_data(wb)
+        self.assertEqual(sum(len(i["molecules"]) for i in data["ideas"]), wb["scoreboard"]["total_molecules"])
+        self.assertEqual(sum(len(i["citations"]) for i in data["ideas"]), wb["scoreboard"]["total_citations"])
+        for idea in data["ideas"]:
+            for m in idea["molecules"]:
+                self.assertTrue(m["svg"].startswith("<svg"))
+                self.assertNotIn("<script", m["svg"].lower())
+        html = render_workbench_page(wb)
+        self.assertIn("What does the published evidence say?", html)
+        self.assertNotIn("__DATA_JSON__", html)
+
+    def test_structures_recompute_when_rdkit_is_installed(self):
+        from pssdsim.chemistry import HAS_RDKIT, verify_all_candidates
+
+        if not HAS_RDKIT:
+            self.skipTest("rdkit is not installed")
+        mols = verify_all_candidates(live_pubchem=False)
+        self.assertEqual(len(mols), 12)
+        for m in mols:
+            self.assertTrue(m["chemistry_gate_passed"])
+            self.assertTrue(0.0 <= m["cns_mpo"] <= 6.0)
+
+
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
 class TestBrowserModelMatchesPython(unittest.TestCase):
     """The page runs a JavaScript port of the model; it must agree with the reference."""

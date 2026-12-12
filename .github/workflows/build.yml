@@ -31,6 +31,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 -m pssdsim sync-atlas
 
+      - name: Install RDKit (structure checks on the evidence page)
+        run: python3 -m pip install --quiet rdkit
+
+      - name: Re-check papers and structures for the evidence page
+        run: python3 -m pssdsim verify-workbench
+
       - name: Run tests
         run: python3 -m unittest discover -s tests -v
 
@@ -41,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pssdsim/data/atlas_snapshot.json docs/index.html docs/report.md
+          git add pssdsim/data/atlas_snapshot.json pssdsim/data/verified_workbench.json docs/index.html docs/workbench.html docs/report.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

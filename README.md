@@ -21,6 +21,12 @@ The model is eight coupled equations, one per system (neurosteroids, sensory ner
 | Does it match the real world? | FDA adverse-event reports (FAERS) are **held out** of the model and used to check its drug ranking. The page reports the result either way. |
 | What gets someone unstuck, in the model? | All 255 combinations of 8 treatment targets, each tried across 100 versions of the model with every constant varied by about ±35%. Results are a share of cases, never a single number. |
 
+## The evidence page
+
+[`workbench.html`](https://r0n1n9.github.io/pssdsim/workbench.html) is separate from the model. For each idea it lists the papers behind it, the compounds researchers have linked to it (structures from PubChem, properties from RDKit), and the experiment still missing. Every paper is looked up by its PubMed ID and every quote is matched word for word against the title or abstract. A passed check means the paper says what is quoted, not that the idea is right.
+
+Plain-language overview: [GUIDE.md](GUIDE.md). Method and limits: [RESEARCHERS.md](RESEARCHERS.md).
+
 ## What it cannot do
 
 - Tell you anything about a real person or a real medicine.
@@ -46,7 +52,11 @@ python3 -m pssdsim simulate --drug paroxetine --days 180 --gain 1.0
 python3 -m pssdsim sync-atlas
 ```
 
-`build` takes about four minutes and writes `docs/index.html` and `docs/report.md`. A GitHub Action runs it daily against the latest atlas data.
+```bash
+pip install rdkit && python3 -m pssdsim verify-workbench
+```
+
+`build` takes about four minutes and writes `docs/index.html`, `docs/workbench.html` and `docs/report.md`. `verify-workbench` needs RDKit and network access; everything else has no dependencies. A GitHub Action runs it daily against the latest atlas data.
 
 ## Layout
 
@@ -57,7 +67,9 @@ python3 -m pssdsim sync-atlas
 | `pssdsim/interventions.py` | Treatment targets and the treat-then-stop test. |
 | `pssdsim/analysis.py` | Calibration, the FAERS check, robustness across model versions. |
 | `pssdsim/web/model.js` | Browser port of the model. A test checks it against the Python. |
-| `pssdsim/web/template.html` | The page. |
+| `pssdsim/web/template.html` | The model page. |
+| `pssdsim/chemistry.py`, `pssdsim/verifier.py` | Structure and citation checks for the evidence page. |
+| `pssdsim/web/workbench.html` | The evidence page. |
 
 ## Assumptions worth knowing
 

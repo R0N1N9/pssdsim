@@ -11,7 +11,8 @@ from .analysis import base_model, fit_population, run_all
 from .atlas_sync import DEFAULT_ATLAS_REPO, sync_from_github
 from .cohorts import TRIGGER_DRUGS, make_trigger_drug, person, _tail
 from .mechanisms import simulate_trajectory
-from .report import page_data, render_html_dashboard, render_markdown_report
+from .report import page_data, render_html_dashboard, render_markdown_report, render_workbench_page
+from .verifier import load_verified_workbench, run_verification_pipeline
 
 
 def _cmd_sync_atlas(args: argparse.Namespace) -> int:
@@ -28,6 +29,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(render_html_dashboard(results), encoding="utf-8")
     (out / "report.md").write_text(render_markdown_report(results), encoding="utf-8")
+    (out / "workbench.html").write_text(render_workbench_page(load_verified_workbench()), encoding="utf-8")
     if args.json:
         (out / "results.json").write_text(json.dumps(page_data(results), indent=1), encoding="utf-8")
     rc, rb = results["reality_check"], results["robustness"]
@@ -38,6 +40,17 @@ def _cmd_build(args: argparse.Namespace) -> int:
         print(f"Best {row['size']}-target combination   : lasting recovery in {100 * row['best']:.0f}% of cases")
     print(f"Wrote {out / 'index.html'} and {out / 'report.md'}")
     return 0
+
+
+def _cmd_verify_workbench(args: argparse.Namespace) -> int:
+    """Re-check every paper and structure on the evidence page."""
+    bundle = run_verification_pipeline(live_apis=not args.offline)
+    sb = bundle["scoreboard"]
+    print(f"Papers found           : {sb['citation_validity_passed']}/{sb['total_citations']}")
+    print(f"Quotes found verbatim  : {sb['quote_entailment_passed']}/{sb['total_citations']}")
+    print(f"Structures parsed      : {sb['smiles_validity_passed']}/{sb['total_molecules']} (RDKit {sb['rdkit_version']})")
+    print(f"Evidence kind labelled : {sb['evidence_tier_passed']}/{sb['total_citations']}")
+    return 0 if sb["all_gates_green"] or args.offline else 1
 
 
 def _cmd_simulate(args: argparse.Namespace) -> int:
@@ -70,6 +83,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("--out", default="docs")
     p_build.add_argument("--json", action="store_true", help="Also write results.json")
     p_build.set_defaults(func=_cmd_build)
+
+    p_ver = sub.add_parser("verify-workbench", help="Re-check the evidence page's papers (Europe PMC) and structures (PubChem, RDKit).")
+    p_ver.add_argument("--offline", action="store_true", help="Skip live PubChem / Europe PMC lookups")
+    p_ver.set_defaults(func=_cmd_verify_workbench)
 
     p_sim = sub.add_parser("simulate", help="Simulate one virtual person through a drug and 180 days after.")
     p_sim.add_argument("--drug", default="paroxetine", choices=sorted(TRIGGER_DRUGS))
