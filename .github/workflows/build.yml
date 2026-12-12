@@ -1,0 +1,56 @@
+name: Rebuild dashboard from latest atlas data
+
+on:
+  schedule:
+    # Once a day, 05:17 UTC
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pssdsim
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node (checks the browser model against the Python model)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync latest data from R0N1N9/pssdatlas
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m pssdsim sync-atlas
+
+      - name: Install RDKit (structure checks on the evidence page)
+        run: python3 -m pip install --quiet rdkit
+
+      - name: Re-check papers and structures for the evidence page
+        run: python3 -m pssdsim verify-workbench
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run analyses and rebuild docs/
+        run: python3 -m pssdsim build --variants 100 --out docs
+
+      - name: Commit updated dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pssdsim/data/atlas_snapshot.json pssdsim/data/verified_workbench.json docs/index.html docs/workbench.html docs/report.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Rebuild dashboard from latest atlas data"
+            git push
+          fi

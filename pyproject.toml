@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pssdsim"
-version = "0.1.0"
-description = "In-silico systems-pharmacology simulator and self-evolving intervention discovery engine grounded in PSSD Atlas (H1-H6 mechanistic hypotheses)."
+version = "0.2.0"
+description = "Explorer for the stuck-switch hypothesis of persistent post-drug syndromes, grounded in PSSD Atlas data. Not medical advice."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -19,3 +19,6 @@ pssdsim = "pssdsim.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pssdsim*"]
+
+[tool.setuptools.package-data]
+pssdsim = ["data/*.json", "web/*"]
