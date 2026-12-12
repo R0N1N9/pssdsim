@@ -12,6 +12,7 @@ from .interventions import INTERVENTION_CATALOG, open_targets_leads_for_interven
 from .mechanisms import AXIS_METADATA
 from .repurposing import all_translational_leads
 from .synergy import compute_pairwise_synergy_matrix, discover_subgroup_precision_protocols
+from .verifier import load_verified_workbench
 
 
 def evolution_to_dict(
@@ -147,6 +148,7 @@ def evolution_to_dict(
         "synergy_matrix": synergy_data,
         "subgroup_precision_protocols": precision_subgroups,
         "translational_leads": all_translational_leads(),
+        "verified_workbench": load_verified_workbench(),
         "representative_trajectories": rep_trajectories,
         "axis_metadata": AXIS_METADATA,
         "subgroups": SUBGROUPS,
@@ -1553,10 +1555,197 @@ document.getElementById("btn-live-evolve").onclick = () => {{
   }}, 20);
 }};
 
+// --- OpenCure 4-Gate Workbench, Molecular Inspector, Stress-Tester & Exports ---
+function downloadTextFile(filename, text, mime) {{
+  const blob = new Blob([text], {{ type: mime || "text/plain;charset=utf-8" }});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {{ URL.revokeObjectURL(a.href); a.remove(); }}, 200);
+}}
+
+function renderOpenCureWorkbench() {{
+  const wb = DATA.verified_workbench || {{}};
+  const sb = wb.scoreboard || {{}};
+  const mols = wb.molecules || [];
+  const stress = wb.hypothesis_stress_tester || [];
+
+  const badge = document.getElementById("wb-gate-badge");
+  if (badge) {{
+    badge.textContent = sb.all_gates_green ? "4/4 GATES GREEN · ZERO HALLUCINATIONS" : "PARTIAL / OFFLINE VERIFICATION";
+  }}
+  const stamp = document.getElementById("wb-meta-stamp");
+  if (stamp && sb.rdkit_version) {{
+    stamp.textContent = `RDKit ${{sb.rdkit_version}} · Verified ${{(sb.verified_at_utc || "").slice(0, 16).replace("T", " ")}} UTC (${{sb.pipeline_latency_seconds || 0}}s)`;
+  }}
+
+  const sbBox = document.getElementById("wb-scoreboard");
+  if (sbBox && sb.total_molecules !== undefined) {{
+    const cards = [
+      {{ lbl: "Gate 1: Citation Validity", val: `${{sb.citation_validity_pct}}%`, sub: `${{sb.citation_validity_passed}}/${{sb.total_citations}} PMIDs live-resolved`, cls: "green" }},
+      {{ lbl: "Gate 2: Quote Entailment",  val: `${{sb.quote_entailment_pct}}%`,  sub: `${{sb.quote_entailment_passed}}/${{sb.total_citations}} verbatim abstract match`, cls: "green" }},
+      {{ lbl: "Gate 3: RDKit Chemistry",   val: `${{sb.smiles_validity_pct}}%`,   sub: `${{sb.smiles_validity_passed}}/${{sb.total_molecules}} PubChem SMILES sanitized`, cls: "accent" }},
+      {{ lbl: "Gate 4: Evidence Tiers",    val: `${{sb.evidence_tier_pct}}%`,     sub: `${{sb.evidence_tier_passed}}/${{sb.total_citations}} human/rodent separated`, cls: "violet" }},
+    ];
+    sbBox.innerHTML = cards.map(c => `
+      <div style="background:#0e1525;border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div class="metric-label">${{c.lbl}}</div>
+        <div class="metric-val ${{c.cls}}" style="font-size:1.5rem;">${{c.val}}</div>
+        <div class="metric-sub">${{c.sub}}</div>
+      </div>
+    `).join("");
+  }}
+
+  // One-click researcher exports
+  document.getElementById("btn-exp-sdf").onclick = () => downloadTextFile("pssdsim_opencure_molecules.sdf", wb.sdf || "", "chemical/x-mdl-sdfile");
+  document.getElementById("btn-exp-bib").onclick = () => downloadTextFile("pssdsim_opencure_citations.bib", wb.bibtex || "", "application/x-bibtex");
+  document.getElementById("btn-exp-json").onclick = () => downloadTextFile("pssdsim_opencure_workbench.json", JSON.stringify(wb, null, 2), "application/json");
+  document.getElementById("btn-exp-csv").onclick = () => {{
+    const header = ["name","axis","target_genes","pubchem_cid","mw","clogp","tpsa","hbd","hba","qed","cns_mpo","cns_bbb_class","lipinski_violations","pains_count","brenk_count","evidence_tier","canonical_smiles"];
+    const rows = [header.join(",")].concat(mols.map(m => header.map(k => {{
+      const v = k === "pains_count" ? (m.pains_alerts||[]).length : (k === "brenk_count" ? (m.brenk_alerts||[]).length : m[k]);
+      return `"${{String(v ?? "").replace(/"/g, '""')}}"`;
+    }}).join(",")));
+    downloadTextFile("pssdsim_opencure_molecules.csv", rows.join("\\n"), "text/csv");
+  }};
+
+  // Molecular Inspector
+  let activeAxis = "ALL";
+  let selectedMolName = mols.length ? mols[0].name : "";
+  const axes = ["ALL"].concat(Array.from(new Set(mols.map(m => m.axis))));
+
+  function renderMolDetail(m) {{
+    const det = document.getElementById("mol-detail");
+    if (!det || !m) return;
+    const pains = (m.pains_alerts || []).length ? `<span class="rose">${{m.pains_alerts.join(", ")}}</span>` : `<span class="green">0 alerts (Clean)</span>`;
+    const brenk = (m.brenk_alerts || []).length ? `<span class="amber">${{m.brenk_alerts.join(", ")}}</span>` : `<span class="green">0 alerts (Clean)</span>`;
+    const comps = m.cns_components || {{}};
+    const cnsBars = [
+      ["MW (≤360 ideal)", comps.mw],
+      ["cLogP (≤3 ideal)", comps.clogp],
+      ["TPSA (40-90 ideal)", comps.tpsa],
+      ["HBD (0 ideal)", comps.hbd],
+    ].map(([k, v]) => `
+      <div style="font-size:0.75rem;margin-bottom:5px;">
+        <div style="display:flex;justify-content:space-between;color:#cbd5e1;"><span>${{k}}</span><strong>${{((v||0)*100).toFixed(0)}}%</strong></div>
+        <div style="height:5px;background:#090e1a;border-radius:4px;overflow:hidden;"><div style="height:100%;width:${{((v||0)*100).toFixed(0)}}%;background:var(--accent);"></div></div>
+      </div>
+    `).join("");
+
+    det.innerHTML = `
+      <div style="display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start;">
+        <div style="text-align:center;background:#090e1a;border:1px solid var(--border);border-radius:10px;padding:8px;">
+          ${{m.svg_2d || ""}}
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:4px;">Formula: <code>${{m.formula}}</code> · <a href="${{m.pubchem_url}}" target="_blank" rel="noopener" style="color:var(--accent);">PubChem CID ${{m.pubchem_cid}} ↗</a></div>
+        </div>
+        <div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div>
+              <strong style="font-size:1.05rem;">${{m.name}}</strong>
+              <span class="badge" style="margin-left:6px;">${{m.axis}}</span>
+              <span class="badge" style="margin-left:4px;background:rgba(167,139,250,0.16);color:#ddd6fe;border-color:rgba(167,139,250,0.4);">${{m.evidence_tier}}</span>
+            </div>
+            <span style="font-size:0.8rem;color:var(--green);font-weight:700;">CNS MPO: ${{m.cns_mpo}}/6.0 (${{m.cns_bbb_class}})</span>
+          </div>
+          <div style="font-size:0.84rem;color:#d6e2f5;margin-bottom:6px;"><strong>Plain English:</strong> ${{m.plain_english}}</div>
+          <div style="font-size:0.8rem;color:#fde68a;margin-bottom:10px;">⚠ <strong>Safety / Research Caveat:</strong> ${{m.safety_alert}}</div>
+          <div class="grid-2" style="margin-bottom:0;gap:12px;">
+            <div style="font-size:0.8rem;color:#cbd5e1;line-height:1.65;">
+              <strong>Targets:</strong> <code>${{m.target_genes}}</code><br/>
+              <strong>Status:</strong> ${{m.clinical_status}}<br/>
+              <strong>Physicochemical (RDKit):</strong> MW <code>${{m.mw}}</code> · cLogP <code>${{m.clogp}}</code> · TPSA <code>${{m.tpsa}} Å²</code> · HBD/HBA <code>${{m.hbd}}/${{m.hba}}</code> · QED <code>${{m.qed}}</code> · Lipinski violations: <code>${{m.lipinski_violations}}</code><br/>
+              <strong>PAINS:</strong> ${{pains}} · <strong>Brenk:</strong> ${{brenk}}<br/>
+              <strong>InChIKey:</strong> <code style="font-size:0.72rem;">${{m.inchikey}}</code>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:6px;">CNS Blood–Brain Barrier Component Profile</div>
+              ${{cnsBars}}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }}
+
+  function renderMols() {{
+    const fBox = document.getElementById("mol-axis-filters");
+    if (fBox) {{
+      fBox.innerHTML = axes.map(ax => `
+        <button class="secondary" data-ax="${{ax}}" style="padding:4px 10px;font-size:0.76rem;${{activeAxis===ax ? 'border-color:var(--accent);color:var(--accent);' : ''}}">${{ax}}</button>
+      `).join("");
+      fBox.querySelectorAll("[data-ax]").forEach(b => {{ b.onclick = () => {{ activeAxis = b.dataset.ax; renderMols(); }}; }});
+    }}
+    const filtered = activeAxis === "ALL" ? mols : mols.filter(m => m.axis === activeAxis);
+    if (filtered.length && !filtered.some(m => m.name === selectedMolName)) selectedMolName = filtered[0].name;
+    const grid = document.getElementById("mol-grid");
+    if (grid) {{
+      grid.innerHTML = filtered.map(m => {{
+        const sel = m.name === selectedMolName;
+        const mpoCol = m.cns_mpo >= 4.0 ? "var(--green)" : "var(--amber)";
+        return `
+          <div class="card" data-mol="${{m.name}}" style="cursor:pointer;padding:10px;border-color:${{sel ? 'var(--accent)' : 'var(--border)'}};background:${{sel ? 'rgba(56,189,248,0.10)' : 'var(--panel-2)'}};">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;font-weight:700;margin-bottom:4px;">
+              <span>${{m.name.split(" (")[0]}}</span>
+              <span class="badge" style="font-size:0.68rem;padding:2px 6px;">${{m.axis}}</span>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#0e1525;">${{m.svg_2d || ""}}</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;margin-top:6px;color:var(--muted);">
+              <span>MW ${{m.mw}} · cLogP ${{m.clogp}}</span>
+              <strong style="color:${{mpoCol}}">MPO ${{m.cns_mpo}}</strong>
+            </div>
+          </div>
+        `;
+      }}).join("");
+      grid.querySelectorAll("[data-mol]").forEach(el => {{
+        el.onclick = () => {{ selectedMolName = el.dataset.mol; renderMols(); }};
+      }});
+    }}
+    const cur = filtered.find(m => m.name === selectedMolName) || filtered[0];
+    if (cur) renderMolDetail(cur);
+  }}
+  renderMols();
+
+  // Hypothesis Stress-Tester
+  const stBox = document.getElementById("stress-tester-list");
+  if (stBox) {{
+    stBox.innerHTML = stress.map(h => {{
+      const isContrary = h.axis === "Contrary";
+      const citsHtml = (h.citations || []).map(c => `
+        <div style="margin-top:8px;padding:10px;background:#0e1525;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;">
+            <a href="${{c.pubmed_url}}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;text-decoration:none;">PMID ${{c.pmid}} ↗ — ${{c.title}}</a>
+            <span class="badge" style="font-size:0.7rem;padding:2px 7px;${{isContrary ? 'background:rgba(251,113,133,0.16);color:#fda4af;border-color:rgba(251,113,133,0.4);' : ''}}">${{c.evidence_tier}}</span>
+          </div>
+          <div style="color:#d6e2f5;margin-top:4px;"><strong>Plain English:</strong> ${{c.plain_takeaway}}</div>
+          <div style="color:#94a3b8;font-style:italic;margin-top:4px;border-left:2px solid var(--green);padding-left:8px;">
+            “${{c.verbatim_quote}}” <span style="font-style:normal;color:var(--green);font-size:0.72rem;">[✓ Verified verbatim in ${{c.quote_source}}]</span>
+          </div>
+          <div style="color:#fde68a;font-size:0.77rem;margin-top:5px;"><strong>Missing experiment to prove/falsify:</strong> ${{c.missing_experiment}}</div>
+        </div>
+      `).join("");
+      return `
+        <div style="background:var(--panel-2);border:1px solid ${{isContrary ? 'rgba(251,113,133,0.4)' : 'var(--border)'}};border-radius:12px;padding:14px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong style="font-size:0.96rem;color:${{isContrary ? 'var(--rose)' : 'var(--text)'}}">${{h.axis}} · ${{h.title}}</strong>
+              <span style="font-size:0.8rem;color:var(--muted);margin-left:8px;">${{h.subtitle}}</span>
+            </div>
+            <span style="font-size:0.76rem;color:var(--muted)">${{h.n_verified_citations}} verified citations · Tiers: ${{(h.evidence_tiers||[]).join(", ")}}</span>
+          </div>
+          ${{citsHtml}}
+        </div>
+      `;
+    }}).join("");
+  }}
+}}
+
 renderSubgroupMatcher();
 renderSynergyHeatmap();
 renderMutationPills();
 renderPills();
+renderOpenCureWorkbench();
 applyMode();
 runSandbox();
 requestAnimationFrame(liveLoop);

@@ -20,6 +20,19 @@ from .state import (
     render_novelty_markdown,
     save_evolution_state,
 )
+from .verifier import run_verification_pipeline
+
+
+def _cmd_verify_workbench(args: argparse.Namespace) -> int:
+    bundle = run_verification_pipeline(live_apis=not args.offline)
+    sb = bundle["scoreboard"]
+    print(f"OpenCure 4-Gate Verification complete ({sb['pipeline_latency_seconds']}s, RDKit {sb['rdkit_version']})")
+    print(f"  Citation Gate       : {sb['citation_validity_passed']}/{sb['total_citations']} ({sb['citation_validity_pct']}%)")
+    print(f"  Quote-Entailment    : {sb['quote_entailment_passed']}/{sb['total_citations']} ({sb['quote_entailment_pct']}%)")
+    print(f"  RDKit Chemistry Gate: {sb['smiles_validity_passed']}/{sb['total_molecules']} ({sb['smiles_validity_pct']}%)")
+    print(f"  Evidence-Tier Gate  : {sb['evidence_tier_passed']}/{sb['total_citations']} ({sb['evidence_tier_pct']}%)")
+    print(f"  All Gates Green     : {sb['all_gates_green']}")
+    return 0 if sb["all_gates_green"] or args.offline else 1
 
 
 def _cmd_sync_atlas(args: argparse.Namespace) -> int:
@@ -131,6 +144,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync = sub.add_parser("sync-atlas", help="Refresh empirical data snapshot from R0N1N9/pssdatlas via GitHub API.")
     p_sync.add_argument("--repo", type=str, default=DEFAULT_ATLAS_REPO, help="GitHub owner/repo (default: R0N1N9/pssdatlas)")
     p_sync.set_defaults(func=_cmd_sync_atlas)
+
+    p_ver = sub.add_parser("verify-workbench", help="Run 4-Gate OpenCure verification (PubChem + RDKit + Europe PMC/PubMed).")
+    p_ver.add_argument("--offline", action="store_true", help="Run RDKit chemistry gate offline without live PubChem/PubMed API queries")
+    p_ver.set_defaults(func=_cmd_verify_workbench)
 
     p_evo = sub.add_parser("evolve", help="Run the self-evolving protocol discovery engine and export reports.")
     p_evo.add_argument("--generations", type=int, default=20, help="Number of evolutionary generations (default: 20)")

@@ -27,11 +27,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install RDKit for deterministic chemistry verification
+        run: |
+          python3 -m pip install --quiet rdkit
+
       - name: Sync latest empirical data from R0N1N9/pssdatlas
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 -m pssdsim sync-atlas
+
+      - name: Run OpenCure 4-Gate Verification (PubChem + RDKit + PubMed/Europe PMC)
+        run: |
+          python3 -m pssdsim verify-workbench
 
       - name: Run unit tests
         run: |
@@ -80,7 +88,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/evolution_state.json pssdsim/data/atlas_snapshot.json docs/index.html docs/report.md
+          git add data/evolution_state.json pssdsim/data/atlas_snapshot.json pssdsim/data/verified_workbench.json docs/index.html docs/report.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

@@ -153,6 +153,28 @@ class TestEvolutionAndReporting(unittest.TestCase):
             self.assertGreater(len(info["stage_b_tests"]), 0)
             self.assertIn("protocol", info)
 
+    def test_opencure_chemistry_and_4gate_verifier(self):
+        from pssdsim.chemistry import HAS_RDKIT, verify_all_candidates
+        from pssdsim.verifier import load_verified_workbench
+
+        if HAS_RDKIT:
+            mols = verify_all_candidates(live_pubchem=False)
+            self.assertEqual(len(mols), 12)
+            for m in mols:
+                self.assertTrue(m["chemistry_gate_passed"])
+                self.assertIn("<svg", m["svg_2d"])
+                self.assertIn("$$$$", m["sdf_block"])
+                self.assertGreaterEqual(m["cns_mpo"], 0.0)
+                self.assertLessEqual(m["cns_mpo"], 6.0)
+
+        wb = load_verified_workbench()
+        self.assertTrue(wb["scoreboard"]["all_gates_green"])
+        self.assertEqual(wb["scoreboard"]["smiles_validity_pct"], 100.0)
+        self.assertEqual(wb["scoreboard"]["citation_validity_pct"], 100.0)
+        self.assertEqual(wb["scoreboard"]["quote_entailment_pct"], 100.0)
+        self.assertIn("@article{pmid", wb["bibtex"])
+        self.assertIn("$$$$", wb["sdf"])
+
 
 if __name__ == "__main__":
     unittest.main()
