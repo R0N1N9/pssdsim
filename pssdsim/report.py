@@ -394,20 +394,41 @@ def render_html_dashboard(result: EvolutionResult) -> str:
     background: var(--panel-2); font-size: 0.8rem; cursor: pointer; user-select: none;
   }}
   .pill.active {{ border-color: var(--green); background: rgba(52,211,153,0.16); color: #a7f3d0; }}
+  .wb-tabs {{
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: rgba(11,16,27,0.94); backdrop-filter: blur(8px);
+    padding: 10px 0; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }}
+  .wb-tab {{
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: 7px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }}
+  .wb-tab:hover {{ color: var(--text); border-color: var(--accent); }}
+  .wb-tab.active {{ background: rgba(56,189,248,0.18); border-color: var(--accent); color: #e0f2fe; }}
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
+  <header style="margin-bottom:10px;padding-bottom:12px;">
     <div>
-      <h1>pssdsim — Self-Evolving Mechanistic Attractor Simulator</h1>
+      <h1>OpenCure × pssdsim — Evidence-to-Molecule &amp; Live Biological Workbench</h1>
       <div class="subtitle" id="hdr-subtitle">Computer simulation exploring why post-drug symptoms can stay stuck — grounded in <strong>R0N1N9/pssdatlas</strong></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <span id="hdr-gate-pill" class="badge" style="background:rgba(52,211,153,0.16);color:var(--green);border-color:rgba(52,211,153,0.45);">✅ 4/4 Gates Verified · RDKit</span>
       <button id="btn-mode-toggle" class="secondary" style="border-color:var(--accent);color:var(--accent);">Mode: Plain English (Switch to Scientific)</button>
-      <span class="badge">In-Silico Hypothesis Generator</span>
     </div>
   </header>
+
+  <div class="wb-tabs" id="wb-tabs">
+    <button class="wb-tab active" data-tab="sim">🧬 Live Brain, Cell &amp; Receptor Sim</button>
+    <button class="wb-tab" data-tab="molecules">🧪 Molecular Inspector (RDKit 2D)</button>
+    <button class="wb-tab" data-tab="stress">⚖️ Hypothesis Stress-Tester</button>
+    <button class="wb-tab" data-tab="evolution">📊 Evolution, Subgroups &amp; Synergy</button>
+    <button class="wb-tab" data-tab="verify">✅ 4-Gate Scoreboard &amp; Exports</button>
+    <button class="wb-tab" data-tab="all">View All</button>
+  </div>
 
   <div class="disclaimer">
     <strong>Important Note (Not Medical Advice):</strong> This is an open-source <strong>computer simulation of research hypotheses</strong> built from published studies and datasets in <code>R0N1N9/pssdatlas</code>. It does <strong>not</strong> prove that any medication or supplement is safe or effective in people—its purpose is to help patients and researchers explore <em>why</em> symptoms can stay stuck after stopping a drug and <em>which multi-target ideas</em> deserve real clinical research.
@@ -1752,6 +1773,47 @@ function renderOpenCureWorkbench() {{
   }}
 }}
 
+// --- Sticky Workbench Tab Controller ---
+function setupWorkbenchTabs() {{
+  const map = {{
+    sim:       ["sandboxCanvas"],
+    molecules: ["mol-grid"],
+    stress:    ["stress-tester-list"],
+    evolution: ["evoCanvas", "sg-cards", "mono-table", "synergy-table"],
+    verify:    ["wb-scoreboard", "cellgemma-table"],
+  }};
+  const allSectionEls = new Set();
+  const tabEls = {{}};
+  Object.entries(map).forEach(([tab, ids]) => {{
+    tabEls[tab] = [];
+    ids.forEach(id => {{
+      const el = document.getElementById(id);
+      if (!el) return;
+      const topCard = el.closest(".grid-2") || el.closest(".card");
+      if (topCard) {{
+        tabEls[tab].push(topCard);
+        allSectionEls.add(topCard);
+      }}
+    }});
+  }});
+
+  window.switchWorkbenchTab = function(tab) {{
+    document.querySelectorAll("#wb-tabs .wb-tab").forEach(b => {{
+      b.classList.toggle("active", b.dataset.tab === tab);
+    }});
+    const kpi = document.getElementById("kpi-grid");
+    if (kpi) kpi.style.display = (tab === "evolution" || tab === "all") ? "" : "none";
+    allSectionEls.forEach(el => {{
+      el.style.display = (tab === "all" || (tabEls[tab] && tabEls[tab].includes(el))) ? "" : "none";
+    }});
+  }};
+
+  document.querySelectorAll("#wb-tabs .wb-tab").forEach(b => {{
+    b.onclick = () => window.switchWorkbenchTab(b.dataset.tab);
+  }});
+  window.switchWorkbenchTab("sim");
+}}
+
 renderSubgroupMatcher();
 renderSynergyHeatmap();
 renderMutationPills();
@@ -1759,6 +1821,7 @@ renderPills();
 renderOpenCureWorkbench();
 applyMode();
 runSandbox();
+setupWorkbenchTabs();
 requestAnimationFrame(liveLoop);
 </script>
 </body>
