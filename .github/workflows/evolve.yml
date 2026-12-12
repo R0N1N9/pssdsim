@@ -58,6 +58,10 @@ jobs:
           cp outputs/dashboard.html docs/index.html
           cp outputs/report.md docs/report.md
 
+      - name: Parameter sensitivity of lock-in and the best evolved combination
+        run: |
+          python3 -m pssdsim sensitivity --out docs/sensitivity
+
       - name: Check for novel findings
         id: novelty
         run: |

@@ -84,7 +84,7 @@ class TestEvolutionAndReporting(unittest.TestCase):
 
         # Report renderers produce valid outputs
         md = render_markdown_report(res)
-        self.assertIn("Best Evolved Multi-Phase Protocol", md)
+        self.assertIn("Best Evolved Pathway Combination", md)
         html = render_html_dashboard(res)
         self.assertIn("pssdsim — Self-Evolving Mechanistic Attractor Simulator", html)
         data = evolution_to_dict(res)

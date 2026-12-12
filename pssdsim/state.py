@@ -158,9 +158,9 @@ def detect_novel_findings(
     for sig, ev in new_sigs_seen:
         findings.append({
             "type": "novel_pathway_combination",
-            "title": f"Novel durable remission pathway combination: {sig}",
+            "title": f"New pathway combination with simulated durable response: {sig}",
             "details": (
-                f"Achieved **{ev.remission_rate:.0%} durable remission** (mean health `{ev.mean_durable_health:.3f}` "
+                f"Simulated durable response in **{ev.remission_rate:.0%} of virtual patients** (mean health `{ev.mean_durable_health:.3f}` "
                 f"at +90d zero-treatment washout) with burden `{ev.burden_score:.3f}` using `{len(ev.protocol.steps)}` steps: `{sig}`."
             ),
             "signature": sig,
@@ -177,10 +177,10 @@ def detect_novel_findings(
             sig = pathway_signature(fewest.protocol)
             findings.append({
                 "type": "fewer_steps_breakthrough",
-                "title": f"Fewer-pathway breakthrough: {len(fewest.protocol.steps)} steps (down from {prev_min_steps}) for ≥95% remission",
+                "title": f"Fewer-pathway model record: {len(fewest.protocol.steps)} steps (down from {prev_min_steps}) for ≥95% simulated response",
                 "details": (
                     f"Reduced required intervention count from `{prev_min_steps}` to **`{len(fewest.protocol.steps)}`** "
-                    f"while maintaining `{fewest.remission_rate:.0%}` durable remission (`{fewest.mean_durable_health:.3f}` health, "
+                    f"while keeping a `{fewest.remission_rate:.0%}` simulated durable response (`{fewest.mean_durable_health:.3f}` health, "
                     f"burden `{fewest.burden_score:.3f}`, pathways `{sig}`)."
                 ),
             })
@@ -191,9 +191,9 @@ def detect_novel_findings(
                 "type": "lower_burden_pareto_record",
                 "title": f"New lowest-burden Pareto record: {lightest.burden_score:.3f} (-{pct:.1f}% vs prior {float(prev_lowest_burden):.3f})",
                 "details": (
-                    f"Discovered a safer/lighter schedule (`{sig}`, {len(lightest.protocol.steps)} steps) cutting protocol burden by "
+                    f"Found a lower-burden combination in the model (`{sig}`, {len(lightest.protocol.steps)} steps) cutting protocol burden by "
                     f"**{pct:.1f}%** (`{float(prev_lowest_burden):.3f}` → `{lightest.burden_score:.3f}`) at "
-                    f"`{lightest.remission_rate:.0%}` durable remission (`{lightest.mean_durable_health:.3f}` health)."
+                    f"`{lightest.remission_rate:.0%}` simulated durable response (`{lightest.mean_durable_health:.3f}` health)."
                 ),
             })
 
@@ -311,14 +311,14 @@ def render_novelty_markdown(novelty: Dict[str, Any], result: EvolutionResult, st
     lines = [
         f"## pssdsim Autonomous Discovery Alert — Run #{state['run_count']} (Gen {state['total_generations']})",
         "",
-        "> *Computer-simulated research alert from `R0N1N9/pssdsim` — not medical advice.*",
+        "> *Computer-simulated research alert from `R0N1N9/pssdsim` — not medical advice. The model is uncalibrated: its parameters are set by hand, not fitted to data, so these are properties of the model, not findings about people.*",
         "",
         "### In Plain English",
         (
             f"The autonomous simulator finished cycle **#{state['run_count']}** (generation `{state['total_generations']}`) "
-            f"and found something genuinely new compared to previous runs. "
-            f"Its current top timed strategy combines **{len(best.protocol.steps)} systems** ({plain_combo}), "
-            f"keeping **`{best.remission_rate:.0%}`** of virtual patients recovered "
+            f"and produced a model result that differs from previous runs. "
+            f"Its current top pathway combination involves **{len(best.protocol.steps)} systems** ({plain_combo}), "
+            f"keeping **`{best.remission_rate:.0%}`** of virtual patients recovered in the model "
             f"(average health **`{best.mean_durable_health:.2f}` / 1.00**) even 90 days after everything is stopped."
         ),
         "",
@@ -330,8 +330,8 @@ def render_novelty_markdown(novelty: Dict[str, Any], result: EvolutionResult, st
 
     lines.extend([
         "",
-        "### Current Best Evolved Protocol",
-        f"- **Lasting Health (+90d after stopping):** `{best.mean_durable_health:.3f}` | **Recovered:** `{best.remission_rate:.0%}` | **Complexity/Burden:** `{best.burden_score:.3f}`",
+        "### Current Best Pathway Combination (model only)",
+        f"- **Lasting Health (+90d after stopping):** `{best.mean_durable_health:.3f}` | **Virtual patients responding:** `{best.remission_rate:.0%}` | **Complexity/Burden:** `{best.burden_score:.3f}`",
         "",
         "| Pathway | Axis | Window | Intensity | Taper | Open Targets |",
         "|---|---|---|---|---|---|",
@@ -349,6 +349,6 @@ def render_novelty_markdown(novelty: Dict[str, Any], result: EvolutionResult, st
         "### Interactive Dashboard & Full Report",
         "- Interactive Simulator (with Plain-English Guide): https://r0n1n9.github.io/pssdsim/",
         f"- Synced `pssdatlas` commit: `{state.get('atlas_commit_sha', '')[:10]}`",
-        f"- Total distinct remission pathway combinations discovered so far: `{len(state['best_record']['discovered_pathway_signatures'])}`",
+        f"- Distinct pathway combinations with simulated durable response so far: `{len(state['best_record']['discovered_pathway_signatures'])}`",
     ])
     return "\n".join(lines) + "\n"

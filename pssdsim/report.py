@@ -195,9 +195,12 @@ def _plain_english_protocol_summary(best: ProtocolEvaluation) -> str:
         f"In this computer simulation, untreated virtual patients stay stuck around "
         f"`{best.mean_baseline_health:.2f}` on a 0–1 health scale (`1.00` = normal baseline) even months after stopping the drug. "
         f"Testing any single target alone only gave a brief lift before virtual patients slid back to `{best.mean_baseline_health:.2f}` after stopping. "
-        f"By contrast, the self-evolving search found a **{len(best.protocol.steps)}-part timed strategy** combining {joined}. "
-        f"In the simulation, this broke the stuck feedback loop so **`{best.remission_rate:.0%}`** of virtual patients stayed recovered "
-        f"(average health **`{best.mean_durable_health:.2f}`**) even 90 days after everything was stopped."
+        f"The search found a **{len(best.protocol.steps)}-part combination of pathways** ({joined}) that, inside this model, "
+        f"moved **`{best.remission_rate:.0%}`** of the virtual patients it was tuned on back to the healthy state "
+        f"(average health **`{best.mean_durable_health:.2f}`**) 90 days after everything was stopped. "
+        f"**This follows from how the model was written, not from data:** the model's parameters are set by hand and have "
+        f"not been fitted to any patient or animal measurements. When those parameters are varied (see `docs/sensitivity/sensitivity.md`), "
+        f"the same combination works in only part of the range. It is not a treatment protocol and says nothing about doses or timing in people."
     )
 
 
@@ -215,6 +218,10 @@ def render_markdown_report(result: EvolutionResult) -> str:
         "[R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas). It is **not medical advice** and does not prove that any "
         "drug or supplement is safe or effective in humans. Its goal is to help patients and researchers see *why* symptoms "
         "might stay stuck and *which combinations* are worth studying in real lab and clinical trials.",
+        "",
+        "> **Calibration status: uncalibrated.** Rates, gains and thresholds are chosen by hand, not fitted to data. "
+        "Persistence after stopping the drug happens because the equations were written to allow it, so the model cannot "
+        "yet tell us whether PSSD really works this way. Percentages below describe virtual patients only.",
         "",
         "## In Plain English: What Did the Simulator Find?",
         "",
@@ -239,11 +246,11 @@ def render_markdown_report(result: EvolutionResult) -> str:
         f"- **Co-evolutionary stress-test cohort:** grew to {len(result.active_cohort)} virtual patients",
         f"- **Evaluation horizon:** {int(result.config.treatment_days)} days treatment + {int(result.config.post_washout_days)} days zero-treatment durability washout",
         "",
-        "## 3. Best Evolved Multi-Phase Protocol",
+        "## 3. Best Evolved Pathway Combination (model result under assumed parameters)",
         f"- **Mean Baseline Health (post-drug lock-in):** `{best.mean_baseline_health:.3f}`",
         f"- **Mean End-of-Treatment Health (Day {int(result.config.treatment_days)}):** `{best.mean_end_treatment_health:.3f}`",
         f"- **Mean Durable Health (Day {int(result.config.treatment_days + result.config.post_washout_days)}, 90d post-stop):** `{best.mean_durable_health:.3f}`",
-        f"- **Durable Remission Rate:** `{best.remission_rate:.1%}` (mean relapse drop: `{best.mean_relapse_drop:.3f}`)",
+        f"- **Simulated Durable Response Rate (virtual patients, uncalibrated):** `{best.remission_rate:.1%}` (mean relapse drop: `{best.mean_relapse_drop:.3f}`)",
         f"- **Protocol Burden / Complexity Score:** `{best.burden_score:.3f}` ({len(best.protocol.steps)} steps)",
         "",
         "| Pathway / Intervention | Axis | Atlas Targets | Window (Days) | Intensity | Taper | Open Targets (Marketed / Clinical) |",
@@ -263,7 +270,7 @@ def render_markdown_report(result: EvolutionResult) -> str:
     lines.extend([
         "",
         "## 4. Subgroup Breakdown (Best Evolved Protocol)",
-        "| Subgroup | Mean Durable Health | Durable Remission Rate |",
+        "| Subgroup | Mean Durable Health | Simulated Durable Response Rate |",
         "|---|---|---|",
     ])
     for sg, dur in best.subgroup_durable_health.items():
@@ -274,7 +281,7 @@ def render_markdown_report(result: EvolutionResult) -> str:
     lines.extend([
         "",
         "## 5. Benchmark: Single-Target Monotherapies (Same Cohort)",
-        "| Monotherapy | End-of-Tx Health | Durable Health (+90d) | Relapse Drop | Remission Rate |",
+        "| Monotherapy | End-of-Tx Health | Durable Health (+90d) | Relapse Drop | Simulated Response Rate |",
         "|---|---|---|---|---|",
     ])
     for m in result.monotherapy_benchmarks:
@@ -286,7 +293,7 @@ def render_markdown_report(result: EvolutionResult) -> str:
     lines.extend([
         "",
         "## 6. Pareto Front (Durable Health vs. Protocol Burden)",
-        "| # | Steps | Burden | Durable Health | Remission Rate | Pathways |",
+        "| # | Steps | Burden | Durable Health | Simulated Response Rate | Pathways |",
         "|---|---|---|---|---|---|",
     ])
     for i, ev in enumerate(result.pareto_front, 1):
@@ -406,6 +413,10 @@ def render_html_dashboard(result: EvolutionResult) -> str:
     <strong>Important Note (Not Medical Advice):</strong> This is an open-source <strong>computer simulation of research hypotheses</strong> built from published studies and datasets in <code>R0N1N9/pssdatlas</code>. It does <strong>not</strong> prove that any medication or supplement is safe or effective in people—its purpose is to help patients and researchers explore <em>why</em> symptoms can stay stuck after stopping a drug and <em>which multi-target ideas</em> deserve real clinical research.
   </div>
 
+  <div class="disclaimer" style="border-color:#fbbf24;">
+    <strong>Calibration status: uncalibrated.</strong> The model's rates and gains are set by hand, not fitted to any patient or animal data. Virtual patients get stuck because the equations were written to allow it, and the "best combination" below was tuned to those assumed numbers. When the numbers are varied, it works in only part of the range (<a href="sensitivity/sensitivity.md" style="color:var(--accent)">sensitivity analysis</a>). Nothing here is a treatment protocol, a dose, or a schedule for people.
+  </div>
+
   <div class="card plain-only" style="margin-bottom:20px;border-color:rgba(56,189,248,0.35);background:linear-gradient(180deg,#131e36,#131b2e);">
     <h2>
       <span>In Plain English: What Is This &amp; How Do I Read It?</span>
@@ -428,7 +439,7 @@ def render_html_dashboard(result: EvolutionResult) -> str:
         <strong style="color:var(--violet)">4. How to Read the 0–1 Health Score</strong><br/>
         <code>1.00</code> = normal pre-drug baseline.<br/>
         <code>~0.30</code> = stuck in persistent post-drug symptoms.<br/>
-        <code>0.85+</code> lasting 90 days after stopping = <strong>durable remission</strong> in the simulation.
+        <code>0.85+</code> lasting 90 days after stopping = a <strong>simulated durable response</strong> (virtual patients only).
       </div>
     </div>
   </div>
@@ -472,7 +483,7 @@ def render_html_dashboard(result: EvolutionResult) -> str:
       <span class="badge">Tailored by Subgroup (pssdatlas Stage B/C)</span>
     </h2>
     <div style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
-      Not everyone with PSSD has the exact same stuck systems. Click a symptom profile below to see <strong>why it gets stuck</strong>, <strong>objective biomarker tests</strong> researchers propose to confirm it, the <strong>gentlest computer-evolved strategy</strong> for that subgroup, and <strong>real research-stage leads</strong> (with safety caveats).
+      Not everyone with PSSD has the exact same stuck systems. Click a symptom profile below to see <strong>why it gets stuck</strong>, <strong>objective biomarker tests</strong> researchers propose to confirm it, the <strong>model-generated pathway combination</strong> for that subgroup (uncalibrated), and <strong>real research-stage leads</strong> (with safety caveats).
     </div>
     <div class="grid-4" id="sg-cards" style="margin-bottom:14px;"></div>
     <div id="sg-detail" style="background:#0e1525;border:1px solid var(--border);border-radius:12px;padding:16px;"></div>
@@ -659,8 +670,8 @@ const bestMono = DATA.monotherapy_benchmarks[0];
 const kpis = [
   {{ label: "Untreated Stuck Baseline", val: best.mean_baseline_health.toFixed(2), sub: "Out of 1.00 (90d after stopping drug)", cls: "rose" }},
   {{ label: "Best Single Target (+90d)", val: bestMono.mean_durable_health.toFixed(2), sub: `Recovered: ${{(bestMono.remission_rate*100).toFixed(0)}}% (slid back -${{bestMono.mean_relapse_drop.toFixed(2)}})`, cls: "amber" }},
-  {{ label: "Top Combined Strategy (+90d)", val: best.mean_durable_health.toFixed(2), sub: `Lasting health 90d after stopping (${{best.protocol.num_steps}} parts)`, cls: "green" }},
-  {{ label: "Virtual Patients Recovered", val: `${{(best.remission_rate*100).toFixed(0)}}%`, sub: `Complexity/burden score: ${{best.burden_score.toFixed(2)}}`, cls: "accent" }},
+  {{ label: "Top Simulated Combination (+90d)", val: best.mean_durable_health.toFixed(2), sub: `Lasting health 90d after stopping (${{best.protocol.num_steps}} parts)`, cls: "green" }},
+  {{ label: "Virtual Patients Responding (model only)", val: `${{(best.remission_rate*100).toFixed(0)}}%`, sub: `Complexity/burden score: ${{best.burden_score.toFixed(2)}}`, cls: "accent" }},
 ];
 document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
   <div class="card">
@@ -691,7 +702,7 @@ const joinedSteps = stepPhrases.length > 1
   ? stepPhrases.slice(0, -1).join(", ") + ", and " + stepPhrases[stepPhrases.length - 1]
   : (stepPhrases[0] || "none");
 document.getElementById("plain-proto-summary").innerHTML =
-  `<strong>Plain-English Takeaway:</strong> Single targets wore off after stopping. In this run, the computer escaped the stuck loop by combining <strong>${{best.protocol.num_steps}} timed steps</strong>: ${{joinedSteps}}—achieving <strong>${{(best.remission_rate*100).toFixed(0)}}% lasting recovery</strong> (${{best.mean_durable_health.toFixed(2)}}/1.00) 90 days after stopping.`;
+  `<strong>Plain-English Takeaway:</strong> Inside this uncalibrated model, single targets wore off after stopping, while a combination of <strong>${{best.protocol.num_steps}} pathways</strong> (${{joinedSteps}}) moved <strong>${{(best.remission_rate*100).toFixed(0)}}% of virtual patients</strong> back to health (${{best.mean_durable_health.toFixed(2)}}/1.00) 90 days after stopping. That is a consequence of the model's assumed numbers, not evidence that this would work in people.`;
 
 // --- Atlas Empirical Grounding Panel ---
 const ag = DATA.atlas_grounding || {{}};
@@ -1408,14 +1419,14 @@ function renderSubgroupMatcher() {{
     <div style="font-size:0.85rem;color:#d6e2f5;margin-bottom:10px;"><strong>Why this profile gets stuck (Plain English):</strong> ${{g.why_stuck_plain}}</div>
     <div class="grid-2" style="margin-bottom:0;">
       <div>
-        <div style="font-size:0.84rem;font-weight:700;color:var(--green);margin-bottom:6px;">Tailored ${{g.protocol.num_steps}}-Step Strategy &amp; Research Leads (Not Medical Advice)</div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--green);margin-bottom:6px;">Model-Generated ${{g.protocol.num_steps}}-Pathway Combination &amp; Research Leads (Uncalibrated Model, Not Medical Advice)</div>
         ${{stepsHtml}}
       </div>
       <div>
         <div style="font-size:0.84rem;font-weight:700;color:var(--amber);margin-bottom:6px;">Objective Biomarker Tests Proposed in pssdatlas (Stage B)</div>
         <ul style="margin:0;padding-left:18px;font-size:0.84rem;color:#cbd5e1;line-height:1.6;">${{testsHtml}}</ul>
         <div style="margin-top:12px;padding:10px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:8px;font-size:0.81rem;color:#bae6fd;">
-          <strong>Simulation Outcome:</strong> Untreated baseline <code>${{g.baseline_health.toFixed(2)}}</code> → <strong>${{g.durable_health.toFixed(2)}}</strong> lasting health (+90d zero-tx) · <strong>${{(g.remission_rate*100).toFixed(0)}}%</strong> recovered · Burden <code>${{g.burden_score.toFixed(2)}}</code>.
+          <strong>Simulation Outcome:</strong> Untreated baseline <code>${{g.baseline_health.toFixed(2)}}</code> → <strong>${{g.durable_health.toFixed(2)}}</strong> lasting health (+90d zero-tx) · <strong>${{(g.remission_rate*100).toFixed(0)}}%</strong> of virtual patients responded (model only) · Burden <code>${{g.burden_score.toFixed(2)}}</code>.
         </div>
       </div>
     </div>

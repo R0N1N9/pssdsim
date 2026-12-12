@@ -134,6 +134,27 @@ def _cmd_simulate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sensitivity(args: argparse.Namespace) -> int:
+    from .sensitivity import SensitivitySettings, run_sensitivity, write_outputs
+
+    settings = SensitivitySettings(
+        subgroup=args.subgroup,
+        trigger=args.drug,
+        spread=args.spread,
+        morris_trajectories=args.trajectories,
+        monte_carlo_samples=args.samples,
+        seed=args.seed,
+    )
+    result = run_sensitivity(settings, use_best_protocol=not args.no_protocol)
+    jp, mp = write_outputs(result, Path(args.out))
+    mc = result["monte_carlo"]
+    print(f"Share locked: {mc['share_locked']:.0%}")
+    if mc.get("share_of_locked_with_durable_protocol_response") is not None:
+        print(f"Share of locked with durable protocol response: {mc['share_of_locked_with_durable_protocol_response']:.0%}")
+    print(f"Wrote {jp} and {mp}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pssdsim",
@@ -165,6 +186,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_sim.add_argument("--exposure-days", type=float, default=90.0)
     p_sim.add_argument("--washout-days", type=float, default=90.0)
     p_sim.set_defaults(func=_cmd_simulate)
+
+    p_sens = sub.add_parser("sensitivity", help="Parameter sensitivity (Morris) and robustness (Monte Carlo) of lock-in and the best evolved protocol.")
+    p_sens.add_argument("--drug", type=str, default="olanzapine", choices=sorted(TRIGGER_DRUGS))
+    p_sens.add_argument("--subgroup", type=str, default="mixed_severe", choices=sorted(list(SUBGROUPS) + ["resilient_control"]))
+    p_sens.add_argument("--spread", type=float, default=2.0, help="Multipliers range over [1/spread, spread] (default: 2)")
+    p_sens.add_argument("--trajectories", type=int, default=20, help="Morris trajectories (default: 20)")
+    p_sens.add_argument("--samples", type=int, default=300, help="Monte Carlo samples (default: 300)")
+    p_sens.add_argument("--seed", type=int, default=7)
+    p_sens.add_argument("--no-protocol", action="store_true", help="Skip evaluating the best evolved protocol")
+    p_sens.add_argument("--out", type=str, default="docs/sensitivity", help="Output directory")
+    p_sens.set_defaults(func=_cmd_sensitivity)
 
     return parser
 
