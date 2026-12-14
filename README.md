@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> **pssdsim has moved into [R0N1N9/pssdatlas](https://github.com/R0N1N9/pssdatlas)** (December 2026), as `pssd/sim/`.
+> The code, data, tests and pages live there now (`python -m pssd.sim`, pages in `docs/sim/`), and they're refreshed by the
+> Atlas's single weekly workflow, which also writes a [weekly research report](https://github.com/R0N1N9/pssdatlas/blob/main/reports/latest.md).
+> This repository is kept read-only for history and gets no further updates.
+
 # pssdsim
 
 **Live page:** https://r0n1n9.github.io/pssdsim/
